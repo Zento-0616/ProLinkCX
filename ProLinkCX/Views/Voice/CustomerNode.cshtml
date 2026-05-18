@@ -1,0 +1,37 @@
+﻿@{
+    ViewData["Title"] = "Customer WebRTC Node";
+    var ticketId = ViewBag.TicketId;
+}
+
+<h3>Customer Secure Voice Channel</h3>
+<p>Ticket: @ticketId</p>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+<script>
+    const ticketId = "@ticketId";
+
+    const customerPeerId = "customer-node-" + ticketId;
+
+    const peer = new Peer(customerPeerId);
+
+    peer.on('open', id => {
+        console.log("Customer Node Ready:", id);
+    });
+
+    peer.on('call', call => {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+
+            call.answer(stream);
+
+            call.on('stream', remoteStream => {
+                const audio = new Audio();
+                audio.srcObject = remoteStream;
+                audio.play();
+            });
+
+        }).catch(() => {
+            alert("Microphone access required.");
+        });
+    });
+</script>

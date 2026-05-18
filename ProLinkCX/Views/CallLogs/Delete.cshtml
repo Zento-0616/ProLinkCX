@@ -1,0 +1,124 @@
+﻿@model ProLinkCX.Models.CallLog
+
+@{
+    ViewData["Title"] = "Delete Interaction Log";
+}
+
+<style>
+    :root {
+        --glass: rgba(255, 255, 255, 0.9);
+    }
+
+    .delete-card-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 75vh;
+        padding: 2rem 0;
+    }
+
+    .stat-card-modern {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 24px;
+        width: 100%;
+        max-width: 600px;
+        box-shadow: 0 20px 40px -15px rgba(239, 68, 68, 0.15);
+        overflow: hidden;
+    }
+
+    .info-label {
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 0.2rem;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 1.25rem;
+    }
+
+    .warning-banner {
+        background: #fff5f5;
+        border-left: 5px solid #ef4444;
+        padding: 1.25rem;
+        border-radius: 12px;
+        color: #c53030;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item small"><a href="/CallLogs" class="text-decoration-none text-muted">Telephony</a></li>
+                <li class="breadcrumb-item small active fw-bold text-danger">Authorize Deletion</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold text-dark">Data Removal</h1>
+    </div>
+
+    <div class="delete-card-wrapper">
+        <div class="stat-card-modern border-0">
+            <div class="p-4 border-bottom bg-danger bg-opacity-10 d-flex align-items-center">
+                <div class="bg-danger text-white rounded-circle me-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px;">
+                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0 text-danger">Confirm Destruction</h5>
+                    <p class="small text-muted mb-0">Record: REF-#@Model.CallLogID.ToString("D4")</p>
+                </div>
+            </div>
+
+            <div class="p-4 p-md-5">
+                <div class="warning-banner mb-4">
+                    <div class="fw-bold"><i class="bi bi-shield-lock-fill me-2"></i>Irreversible Action</div>
+                    <div class="small">Deleting this call log will remove it from the interaction ledger and performance metrics permanently.</div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="info-label">Customer Name</div>
+                        <div class="info-value">@Model.CustomerName</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="info-label">Contact Number</div>
+                        <div class="info-value text-primary">@Model.PhoneNumber</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="info-label">Disposition</div>
+                        <div class="info-value">
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1">@Model.Disposition</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="info-label">Total Duration</div>
+                        <div class="info-value">@Model.DurationInSeconds <small class="text-muted">Seconds</small></div>
+                    </div>
+                    <div class="col-12">
+                        <div class="info-label">Logged On</div>
+                        <div class="info-value small">@Model.CreatedAt.ToString("f")</div>
+                    </div>
+                </div>
+
+                <form asp-action="Delete" class="mt-4">
+                    <input type="hidden" asp-for="CallLogID" />
+
+                    <div class="d-grid gap-3">
+                        <button type="submit" class="btn btn-danger py-3 rounded-pill fw-bold shadow-sm">
+                            <i class="bi bi-trash3-fill me-2"></i> CONFIRM PERMANENT DELETE
+                        </button>
+                        <a asp-action="Index" class="btn btn-light border py-2 rounded-pill fw-bold text-muted">
+                            Cancel and Return
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

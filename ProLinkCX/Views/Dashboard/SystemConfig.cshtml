@@ -1,0 +1,175 @@
+﻿@{
+    ViewData["Title"] = "Identity Provisioning Portal";
+}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --foundation: #f8fafc;
+        --primary: #8dc63f; /* ✅ UPDATED TO PRO GREEN */
+        --primary-glow: rgba(141, 198, 63, 0.5); /* ✅ INTENSIFIED GLOW */
+        --slate-100: #f1f5f9;
+        --slate-200: #e2e8f0;
+        --slate-800: #1e293b;
+        --slate-900: #0f172a;
+        --card-radius: 24px;
+    }
+
+    body {
+        /* ✅ ADDED: BACKGROUND GREEN GLOW (BOTTOM RIGHT TO CENTER) */
+        background: radial-gradient(circle at 80% 80%, var(--primary-glow) 0%, rgba(248, 250, 252, 0) 70%), var(--foundation);
+        background-attachment: fixed;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--slate-900);
+        min-height: 100vh;
+    }
+
+    .config-shell {
+        background: rgba(255, 255, 255, 0.95); /* ✅ MODIFIED FOR GLASS EFFECT */
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--slate-100);
+        border-radius: var(--card-radius);
+        padding: 3rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--slate-800);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control, .form-select {
+        background-color: var(--foundation);
+        border: 1.5px solid var(--slate-200);
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        transition: all 0.2s;
+    }
+
+        /* ✅ UPDATED: ACTIVE FOCUS TO PRO GREEN GLOW */
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(141, 198, 63, 0.15);
+            background-color: #fff;
+            outline: none;
+        }
+
+    .btn-provision {
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        padding: 1rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        transition: transform 0.2s, box-shadow 0.2s;
+        /* ✅ UPDATED: BUTTON GLOW */
+        box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+        .btn-provision:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--primary-glow);
+            color: white;
+            filter: brightness(1.05);
+        }
+
+    .policy-item {
+        font-size: 0.75rem;
+        color: #64748b;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+    }
+
+        .policy-item i {
+            font-size: 1rem;
+            margin-right: 8px;
+            color: var(--primary); /* ✅ GREEN ICONS */
+        }
+
+    .text-primary {
+        color: var(--primary) !important;
+    }
+
+    .hover-primary:hover {
+        color: var(--primary) !important;
+    }
+</style>
+<div class="container py-5 animate__animated animate__fadeIn">
+    <div class="mb-5 text-center">
+        <div class="small fw-800 text-primary uppercase mb-1" style="letter-spacing: 2px;">Identity Control</div>
+        <h1 class="fw-800 display-6">Provision Identity</h1>
+        <p class="text-muted fw-bold">Register and authorize new operational units.</p>
+    </div>
+
+    <div class="config-shell shadow-sm">
+        <form asp-action="RegisterAccount" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-4">
+                <label class="form-label">Identity Email (Username)</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="bi bi-envelope-at text-muted"></i></span>
+                    <input type="email" name="email" class="form-control" placeholder="AgentSeroje@prolinkcx.com" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Initial Role Assignment</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="bi bi-shield-lock text-muted"></i></span>
+                    <select name="role" class="form-select" required>
+                        @foreach (var role in (List<string>)ViewBag.AllRoles)
+                        {
+                            <option value="@role">@role</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <hr class="my-4 border-slate-100">
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Secure Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Verify Password</label>
+                    <input type="password" name="confirmPassword" class="form-control" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div class="bg-light p-3 rounded-4 mb-4 border" style="background-color: rgba(141, 198, 63, 0.03) !important; border-color: rgba(141, 198, 63, 0.1) !important;">
+                <div class="policy-item"><i class="bi bi-check-circle-fill"></i> Minimum 8 characters required</div>
+                <div class="policy-item"><i class="bi bi-check-circle-fill"></i> At least 1 Uppercase & 1 Number</div>
+                <div class="policy-item"><i class="bi bi-check-circle-fill"></i> Must contain a symbol from: <strong>! @@ #</strong></div>
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger border-0 rounded-4 mb-4 small fw-bold">
+                    <div asp-validation-summary="All"></div>
+                </div>
+            }
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-provision">
+                    <i class="bi bi-person-plus-fill me-2"></i> REGISTER ACCOUNT
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="/Dashboard/UserManagement" class="text-muted small fw-800 text-decoration-none hover-primary transition-all">
+            <i class="bi bi-arrow-left me-1"></i> Back to User Registry
+        </a>
+    </div>
+</div>

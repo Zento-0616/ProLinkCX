@@ -1,0 +1,243 @@
+﻿@model ProLinkCX.Models.Ticket
+
+@{
+    ViewData["Title"] = "Signal Details";
+}
+
+@* Import Dashboard Fonts *@
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<style>
+    :root {
+        --foundation: #f8fafc;
+        --primary: #8dc63f; /* ✅ UPDATED */
+        --pro-green-glow: rgba(141, 198, 63, 0.5); /* ✅ GLOW */
+        --slate-100: #f1f5f9;
+        --slate-400: #94a3b8;
+        --slate-600: #475569;
+        --slate-900: #0f172a;
+        --font-main: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+        /* ✅ ADDED GLOW */
+        background: radial-gradient(circle at 80% 80%, var(--pro-green-glow) 0%, rgba(248, 250, 252, 0) 60%), var(--foundation);
+        background-attachment: fixed;
+        font-family: var(--font-main);
+        color: var(--slate-900);
+    }
+
+    .details-shell {
+        max-width: 1000px;
+        margin: 2rem auto;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 32px;
+        border: 1px solid var(--slate-100);
+        box-shadow: 0 10px 40px rgba(0,0,0,0.02);
+        overflow: hidden;
+    }
+
+    .header-block {
+        padding: 40px 50px;
+        border-bottom: 1px solid #f8fafc;
+    }
+
+    .subject-title {
+        font-weight: 800;
+        font-size: 2rem;
+        letter-spacing: -0.5px;
+        margin-bottom: 15px;
+        color: var(--slate-900);
+    }
+
+    .ticket-meta-strip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sender-block {
+        background: #fbfcfe;
+        padding: 25px 50px;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #f8fafc;
+    }
+
+    .avatar-circle {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin-right: 20px;
+        border: 2px solid white;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .sender-name {
+        font-weight: 800;
+        font-size: 1.05rem;
+        margin-bottom: 0;
+    }
+
+    .sender-mail {
+        color: var(--slate-400);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .content-body {
+        padding: 50px;
+        min-height: 300px;
+        line-height: 1.8;
+        font-size: 1.05rem;
+        color: var(--slate-600);
+    }
+
+    .disclaimer-box {
+        margin-top: 60px;
+        padding: 30px;
+        background: #f8fafc;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        color: var(--slate-400);
+        font-style: italic;
+    }
+
+    .pill {
+        font-size: 0.7rem;
+        font-weight: 800;
+        padding: 6px 16px;
+        border-radius: 100px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .pill-priority {
+        background: #ecfdf5; /* ✅ GREEN SOFT */
+        color: #166534;
+    }
+
+    .pill-urgent {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .pill-status {
+        background: #f1f5f9;
+        color: var(--slate-600);
+        border: 1px solid #e2e8f0;
+    }
+
+    .pill-resolved {
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #d1fae5;
+    }
+
+    .back-btn {
+        text-decoration: none;
+        color: var(--slate-400);
+        font-weight: 700;
+        font-size: 0.9rem;
+        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .back-btn:hover {
+            color: var(--primary); /* ✅ GREEN HOVER */
+        }
+
+    .side-info-label {
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--slate-400);
+        letter-spacing: 1px;
+        display: block;
+        margin-bottom: 4px;
+    }
+</style>
+
+<div class="container py-5 animate__animated animate__fadeIn">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+        <a asp-action="Index" class="back-btn">
+            <i class="bi bi-arrow-left-circle-fill fs-5"></i> RETURN TO INBOX
+        </a>
+        <div class="text-muted small fw-bold">
+            SIGNAL PROCESSED: @Model.CreatedAt.ToString("MMM dd, yyyy • hh:mm tt")
+        </div>
+    </div>
+
+    <div class="details-shell">
+
+        <div class="header-block">
+            <h1 class="subject-title">@Model.Subject</h1>
+            <div class="ticket-meta-strip">
+                <span class="pill @(Model.Priority == "ASAP" || Model.Priority == "High" ? "pill-urgent" : "pill-priority")">
+                    @Model.Priority PRIORITY
+                </span>
+                <span class="text-muted fw-bold small">•</span>
+                <span class="text-muted fw-800 small" style="letter-spacing: 0.5px;">NODE ID: #@Model.TicketID.ToString("D4")</span>
+            </div>
+        </div>
+
+        <div class="sender-block">
+            <div class="avatar-circle">
+                <img src="https://ui-avatars.com/api/?name=@(Model.CustomerName)&background=random&color=fff&bold=true&size=128" class="avatar-img" />
+            </div>
+            <div class="flex-grow-1">
+                <p class="sender-name">@Model.CustomerName.ToUpper()</p>
+                <p class="sender-mail mb-0">&lt;@Model.SenderEmail&gt;</p>
+            </div>
+            <div class="text-end">
+                <span class="side-info-label">Signal Status</span>
+                <span class="pill @(Model.Status == "Resolved" ? "pill-resolved" : "pill-status")">
+                    STATUS: @(Model.Status ?? "PENDING")
+                </span>
+            </div>
+        </div>
+
+        <div class="content-body">
+            <div class="mb-4">
+                <span class="side-info-label">Transmission Metadata</span>
+                <div class="d-flex gap-4">
+                    <div class="small fw-bold text-muted"><i class="bi bi-tag-fill text-primary me-1" style="color:var(--primary) !important"></i> @(Model.Category ?? "General Operations")</div>
+                    <div class="small fw-bold text-muted"><i class="bi bi-person-badge-fill text-primary me-1" style="color:var(--primary) !important"></i> Assigned: @(Model.AssignedTo ?? "Unassigned Node")</div>
+                </div>
+            </div>
+
+            <div class="mt-5" style="white-space: pre-wrap;">
+                @if (string.IsNullOrEmpty(Model.Description))
+                {
+                    <p class="text-muted italic">No detailed description was provided for this signal transmission.</p>
+                }
+                else
+                {
+                    @Model.Description
+                }
+            </div>
+
+            <div class="disclaimer-box">
+                <i class="bi bi-shield-lock-fill me-2"></i>
+                The information transmitted is intended only for the person or entity to which it is addressed and may contain proprietary material. ProLinkCX Protocol.
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-5 opacity-50">
+        <p class="small fw-800 uppercase" style="letter-spacing: 3px;">ProLink CX PERSISTENCE LEDGER v5.4 • VIEW MODE ONLY</p>
+    </div>
+</div>

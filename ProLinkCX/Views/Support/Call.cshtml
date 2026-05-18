@@ -1,0 +1,51 @@
+﻿@{
+    ViewData["Title"] = "Call Support";
+}
+
+<h2>Customer Support</h2>
+
+<div id="status">Ready</div>
+<button onclick="requestCall()">Call Support</button>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="~/lib/microsoft/signalr/dist/browser/signalr.js"></script>
+
+<script>
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/notificationHub")
+        .withAutomaticReconnect()
+        .build();
+
+    const email = "@User.Identity.Name";
+    const customerPeerId = "customer-" + email.replace(/[^a-zA-Z0-9]/g, "-");
+
+    const peer = new Peer(customerPeerId);
+
+    peer.on("open", id => {
+        console.log("Customer peer ready:", id);
+    });
+
+    connection.start();
+
+    function requestCall() {
+        document.getElementById("status").innerText = "Requesting agent...";
+        connection.invoke("RequestSupportCall", customerPeerId);
+    }
+
+    connection.on("AgentAssigned", (agentPeerId) => {
+        document.getElementById("status").innerText = "Agent found. Connecting...";
+
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+
+            const call = peer.call(agentPeerId, stream);
+
+            call.on("stream", remoteStream => {
+                const audio = new Audio();
+                audio.srcObject = remoteStream;
+                audio.play();
+                document.getElementById("status").innerText = "Call Connected";
+            });
+
+        });
+    });
+</script>

@@ -1,0 +1,33 @@
+﻿<div class="container text-center py-5">
+    <div class="card shadow-lg rounded-5 p-5 border-0 bg-primary text-white animate__animated animate__pulse animate__infinite">
+        <i class="bi bi-person-circle display-1 mb-4"></i>
+        <h3>Incoming Support Call</h3>
+        <p>ProLink CX Technical Node</p>
+
+        <div id="status" class="h5 mb-4">Waiting for Agent...</div>
+
+        <button id="answerBtn" class="btn btn-light btn-lg rounded-pill px-5 fw-bold">
+            <i class="bi bi-telephone-fill me-2"></i> ANSWER
+        </button>
+    </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script>
+    const peer = new Peer('customer_ticket_@Model.TicketID');
+
+    peer.on('call', (call) => {
+        document.getElementById('answerBtn').onclick = () => {
+            navigator.mediaDevices.getUserMedia({video: false, audio: true}).then((stream) => {
+                call.answer(stream); 
+                document.getElementById('status').innerText = "Connected";
+
+                call.on('stream', (remoteStream) => {
+                    const audio = new Audio();
+                    audio.srcObject = remoteStream;
+                    audio.play();
+                });
+            });
+        };
+    });
+</script>

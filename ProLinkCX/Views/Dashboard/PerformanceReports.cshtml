@@ -1,0 +1,227 @@
+﻿@{
+    ViewData["Title"] = "Intelligence Reports";
+    var matrix = ViewBag.AgentMatrix as List<ProLinkCX.Controllers.AgentMatrixRecord> ?? new List<ProLinkCX.Controllers.AgentMatrixRecord>();
+}
+<style>
+    :root {
+        --foundation: #f8fafc;
+        --primary: #8dc63f; /* ✅ UPDATED TO PRO GREEN */
+        --primary-glow: rgba(141, 198, 63, 0.5); /* ✅ INTENSIFIED GLOW */
+        --card-radius: 28px;
+    }
+
+    body {
+        /* ✅ ADDED: BACKGROUND GREEN GLOW (BOTTOM RIGHT TO CENTER) */
+        background: radial-gradient(circle at 80% 80%, var(--primary-glow) 0%, rgba(248, 250, 252, 0) 70%), var(--foundation);
+        background-attachment: fixed;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #0f172a;
+        min-height: 100vh;
+    }
+
+    .stat-card-luxury {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid #f1f5f9;
+        border-radius: var(--card-radius);
+        padding: 1.75rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+    }
+
+    .matrix-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+    }
+
+        .matrix-table thead th {
+            color: #94a3b8;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+            padding: 10px 20px;
+            border: none;
+        }
+
+    .matrix-row {
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        border-radius: 18px;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+        .matrix-row:hover {
+            transform: scale(1.01);
+            /* ✅ UPDATED: ROW HOVER GLOW */
+            box-shadow: 0 15px 40px var(--primary-glow);
+            border-color: var(--primary);
+        }
+
+        .matrix-row td {
+            padding: 20px;
+            vertical-align: middle;
+            border-top: 1px solid #f8fafc;
+            border-bottom: 1px solid #f8fafc;
+        }
+
+            .matrix-row td:first-child {
+                border-left: 1px solid #f8fafc;
+                border-top-left-radius: 18px;
+                border-bottom-left-radius: 18px;
+            }
+
+            .matrix-row td:last-child {
+                border-right: 1px solid #f8fafc;
+                border-top-right-radius: 18px;
+                border-bottom-right-radius: 18px;
+            }
+
+    .agent-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: var(--primary); /* ✅ GREEN BACKGROUND */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 800;
+        margin-right: 15px;
+        box-shadow: 0 4px 10px var(--primary-glow);
+    }
+
+    .revenue-tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 800;
+        color: #10b981;
+    }
+
+    .star-badge {
+        background: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fef3c7;
+        padding: 6px 14px;
+        border-radius: 100px;
+        font-weight: 800;
+        font-size: 0.75rem;
+    }
+
+    .airtime-code {
+        font-family: 'JetBrains Mono', monospace;
+        background: #f1f5f9;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        color: #475569;
+    }
+
+    .status-pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+    }
+
+    /* ✅ UPDATED ACCENT COLORS */
+    .text-primary {
+        color: var(--primary) !important;
+    }
+
+    .bg-primary-subtle {
+        background-color: rgba(141, 198, 63, 0.1) !important;
+        color: var(--primary) !important;
+    }
+
+    .border-primary-subtle {
+        border-color: rgba(141, 198, 63, 0.3) !important;
+    }
+
+</style>
+<div class="container-fluid py-4 px-md-5 animate__animated animate__fadeIn">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <div class="small fw-800 text-muted uppercase mb-1" style="letter-spacing: 1.5px;">Intelligence / Module 5</div>
+            <h1 class="fw-800 display-5 mb-0">Performance Analytics</h1>
+        </div>
+        <div class="badge bg-white text-primary border border-primary-subtle px-4 py-2 rounded-pill shadow-sm fw-800">
+            <i class="bi bi-graph-up-arrow me-2"></i>REPORTS ACTIVE
+        </div>
+    </div>
+
+    <!-- AGENT PERFORMANCE MATRIX TABLE -->
+    <div class="stat-card-luxury bg-white border-0 p-4 shadow-pro">
+        <div class="d-flex justify-content-between align-items-center mb-4 px-3">
+            <h5 class="fw-800 text-dark mb-0"><i class="bi bi-cpu-fill me-2 text-primary"></i>Agent Productivity</h5>
+            <span class="small text-muted fw-bold">SORTED BY REVENUE (GROSS)</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="matrix-table">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Operational Identity</th>
+                        <th>Gross Revenue (PHP)</th>
+                        <th>QA Score</th>
+                        <th>Voice Airtime</th>
+                        <th class="text-end pe-4">Productivity Index</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var agent in matrix)
+                    {
+                        <tr class="matrix-row">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="agent-avatar">@agent.AgentName.Substring(0, 1)</div>
+                                    <div>
+                                        <div class="fw-800 text-dark">@agent.AgentName</div>
+                                        <div class="x-small fw-bold @(agent.IsOnline ? "text-success" : "text-muted")">
+                                            <span class="status-pulse @(agent.IsOnline ? "bg-success" : "bg-secondary")"></span>
+                                            @(agent.IsOnline ? "ACTIVE" : "OFFLINE")
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="revenue-tag h5 mb-0">₱@agent.GrossRevenue.ToString("N2")</div>
+                            </td>
+                            <td>
+                                <div class="star-badge">
+                                    <i class="bi bi-star-fill me-1"></i> @agent.ComplianceScore.ToString("F1")
+                                </div>
+                            </td>
+                            <td>
+                                @{
+                                    TimeSpan t = TimeSpan.FromSeconds(Math.Abs(agent.TotalAirtime));
+                                    string timeStr = string.Format("{0:D2}:{1:D2}:{2:D2}", t.Hours, t.Minutes, t.Seconds);
+                                }
+                                <span class="airtime-code">@timeStr</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                @if (agent.GrossRevenue > 2000 && agent.ComplianceScore >= 4.5)
+                                {
+                                    <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-800 border border-success-subtle">ELITE_PERFORMER</span>
+                                }
+                                else if (agent.GrossRevenue > 0)
+                                {
+                                    <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-800 border border-primary-subtle">OPERATIONAL</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-muted px-3 py-2 rounded-pill fw-800 border border-light-subtle">IDLE STATE</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-4 p-4 rounded-4 bg-light text-center border border-dashed">
+            <p class="text-muted small mb-0 fw-bold">Performance data is cryptographically synchronized with the ProLink CX Sales Ledger and Voice interaction nodes.</p>
+        </div>
+    </div>
+</div>

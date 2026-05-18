@@ -1,0 +1,35 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<div class="w-100">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <div class="d-flex align-items-center mb-3 px-2">
+            <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold shadow-sm"
+                 style="width: 45px; height: 45px; min-width: 45px; background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%) !important;">
+                @User.Identity.Name.Substring(0, 1).ToUpper()
+            </div>
+            <div class="ms-3 overflow-hidden">
+                <div class="fw-bold text-white text-truncate small">@User.Identity.Name.Split('@')[0]</div>
+                <div class="text-success small d-flex align-items-center" style="font-size: 0.7rem;">
+                    <span class="rounded-circle bg-success me-1" style="width: 6px; height: 6px; display: inline-block;"></span> Active
+                </div>
+            </div>
+        </div>
+
+        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+            <button type="submit" class="btn btn-danger w-100 rounded-3 py-2 d-flex align-items-center justify-content-center fw-bold shadow-sm"
+                    style="background: #ef4444 !important; border: none; transition: 0.3s;">
+                <i class="bi bi-box-arrow-left me-2"></i> Logout
+            </button>
+        </form>
+    }
+    else
+    {
+        <div class="d-grid gap-2">
+            <a class="btn btn-primary rounded-3" asp-area="Identity" asp-page="/Account/Login">Login</a>
+            <a class="btn btn-outline-light rounded-3" asp-area="Identity" asp-page="/Account/Register">Register</a>
+        </div>
+    }
+</div>

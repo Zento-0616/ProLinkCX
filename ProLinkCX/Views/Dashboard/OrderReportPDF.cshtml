@@ -1,0 +1,229 @@
+﻿@model IEnumerable<ProLinkCX.Models.Order>
+@{
+    Layout = null;
+    var totalSales = ViewBag.TotalSales ?? 0m;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Commercial Oversight Ledger - ProLink CX</title>
+    <style>
+        /* BASE PRINT SETTINGS */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px;
+            color: #333;
+            background-color: white;
+            position: relative;
+        }
+
+        /* WATERMARK LOGIC */
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 100px;
+            font-weight: 900;
+            color: rgba(0, 0, 0, 0.05); /* Light transparency */
+            white-space: nowrap;
+            z-index: -100;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* HEADER DESIGN */
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #0062ff;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header-left {
+            width: 33%;
+        }
+
+        .header-center {
+            width: 34%;
+            text-align: center;
+        }
+
+        .header-right {
+            width: 33%;
+            text-align: right;
+        }
+
+        .logo {
+            height: 50px;
+        }
+
+        .title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        .meta-text {
+            font-size: 10px;
+            color: #64748b;
+            font-weight: bold;
+            margin: 2px 0;
+        }
+
+        /* TABLE DESIGN */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+            .report-table thead th {
+                background-color: #f8fafc;
+                color: #475569;
+                font-size: 11px;
+                font-weight: 800;
+                text-transform: uppercase;
+                text-align: left;
+                padding: 12px;
+                border-bottom: 2px solid #e2e8f0;
+            }
+
+            .report-table tbody td {
+                padding: 12px;
+                font-size: 12px;
+                border-bottom: 1px solid #f1f5f9;
+                vertical-align: middle;
+            }
+
+        .amount-cell {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .total-row {
+            background-color: #f8fafc;
+            font-weight: 800;
+        }
+
+        /* FOOTER DESIGN */
+        .report-footer {
+            position: fixed;
+            bottom: 20px;
+            left: 40px;
+            right: 40px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: #94a3b8;
+        }
+
+        /* PRINT BUTTONS (Hidden during actual print/PDF generation) */
+        .no-print {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #0062ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        @@media print {
+            .no-print {
+                display: none;
+            }
+
+            body {
+                padding: 0;
+            }
+
+            .watermark {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body onload="window.print()">
+
+    @* Only shows when viewing in browser before saving *@
+    <button class="no-print" onclick="window.print()">DOWNLOAD AS PDF</button>
+
+    @* 🔒 BACKGROUND WATERMARK *@
+    <div class="watermark">CONFIDENTIAL</div>
+
+    @* 📑 HEADER *@
+    <div class="report-header">
+        <div class="header-left">
+            <img src="/images/logo.png" class="logo" alt="ProLink CX Logo" onerror="this.style.display='none'" />
+        </div>
+        <div class="header-center">
+            <h1 class="title">Commercial Oversight Ledger</h1>
+            <p class="meta-text" style="color:#0062ff">SYSTEM_GENERATED_REPORT</p>
+        </div>
+        <div class="header-right">
+            <div class="meta-text">DATE: @ViewBag.CurrentDate</div>
+            <div class="meta-text">TIME: @ViewBag.CurrentTime</div>
+        </div>
+    </div>
+
+    @* 📊 DATA TABLE *@
+    <table class="report-table">
+        <thead>
+            <tr>
+                <th style="width: 15%;">Operational Ref</th>
+                <th style="width: 25%;">Customer</th>
+                <th style="width: 20%;">Inventory</th>
+                <th style="width: 15%;">Assigned Agent</th>
+                <th style="width: 12%; text-align: right;">Gross Amount</th>
+                <th style="width: 13%; text-align: right;">Total Sales</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td style="font-weight: bold; color: #0062ff;">#ORD-@item.OrderID.ToString("D4")</td>
+                    <td>@item.CustomerName</td>
+                    <td>@(item.Product?.ProductName ?? "Unknown Item")</td>
+                    <td>@(item.AgentEmail?.Split('@')[0].ToUpper() ?? "SYSTEM")</td>
+                    <td class="amount-cell">₱@item.TotalAmount.ToString("N2")</td>
+                    <td class="amount-cell" style="color: #64748b; font-size: 10px;">₱@item.TotalAmount.ToString("N2")</td>
+                </tr>
+            }
+            <tr class="total-row">
+                <td colspan="4" style="text-align: right; padding-right: 20px;">GRAND TOTAL REVENUE (PHP)</td>
+                <td class="amount-cell" style="color: #059669; font-size: 14px;">₱@totalSales.ToString("N2")</td>
+                <td class="amount-cell">₱@totalSales.ToString("N2")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div style="margin-top: 40px; padding: 20px; background-color: #f1f5f9; border-radius: 8px;">
+        <p style="font-size: 10px; margin: 0; line-height: 1.5;">
+            <strong>COMPLIANCE NOTICE:</strong> This document contains sensitive operational data. Unauthorized reproduction or distribution of this ledger is strictly prohibited under the ProLink CX Security Protocol. This report was generated by <strong>@User.Identity.Name</strong> and represents the live commercial status of the SQL kernel.
+        </p>
+    </div>
+
+    @* 📄 FOOTER *@
+    <div class="report-footer">
+        <div>Generated: @ViewBag.CurrentDate at @ViewBag.CurrentTime</div>
+        <div>PROLINK_CX_INTELLIGENCE_MODULE_5</div>
+        <div>Page 1 of 1</div>
+    </div>
+
+</body>
+</html>

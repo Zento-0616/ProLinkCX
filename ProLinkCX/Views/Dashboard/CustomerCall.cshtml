@@ -1,0 +1,321 @@
+﻿@model ProLinkCX.Models.Ticket
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ProLink CX - Secure Uplink</title>
+    @* 10/10 Security: Inject CSRF Token for feedback submission (Point 5) *@
+    @Html.AntiForgeryToken()
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        :root {
+            --bg: #09090b;
+            --primary: #0062ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .box {
+            text-align: center;
+            background: var(--glass);
+            padding: 3.5rem;
+            border-radius: 40px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 98, 255, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 30px rgba(0, 98, 255, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 98, 255, 0);
+            }
+        }
+
+        .btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+            .btn:hover {
+                transform: scale(1.02);
+                filter: brightness(1.1);
+            }
+
+        #status {
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            opacity: 0.4;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* RATING MODAL STYLES */
+        #rating-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .rating-box {
+            background: #ffffff;
+            color: #0f172a;
+            padding: 3rem;
+            border-radius: 32px;
+            width: 380px;
+            text-align: center;
+        }
+
+        .star-group {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: center;
+            gap: 10px;
+            margin: 1.5rem 0;
+        }
+
+            .star-group input {
+                display: none;
+            }
+
+            .star-group label {
+                font-size: 2.5rem;
+                color: #e2e8f0;
+                cursor: pointer;
+                transition: 0.2s;
+            }
+
+                .star-group label:hover, .star-group label:hover ~ label, .star-group input:checked ~ label {
+                    color: var(--warning);
+                }
+
+        .feedback-input {
+            width: 100%;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px;
+            font-family: inherit;
+            resize: none;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ringtone Audio Element -->
+    <audio id="ringtone" loop>
+        <source src="https://assets.mixkit.co/active_storage/sfx/1359/1359-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="box animate__animated animate__fadeInUp" id="call-ui">
+        <div class="avatar" id="call-avatar"><i class="bi bi-shield-lock-fill"></i></div>
+        <h2 style="margin-bottom:0.5rem">Secure Uplink</h2>
+        <p style="opacity:0.6; margin-bottom:2rem">Reference: REF-#@Model.TicketID.ToString("D4")</p>
+
+        <button id="joinBtn" class="btn">ESTABLISH HANDSHAKE</button>
+        <div id="status">Ready for encrypted connection</div>
+        @* 10/10 Security/Stability: Added manual hangup to trigger lifecycle cleanup (Point 9) *@
+        <button id="hangupBtn" class="btn" style="background: #ef4444; margin-top: 15px; display: none;" onclick="manualHangup()">TERMINATE UPLINK</button>
+    </div>
+
+    @* AUTOMATED RATING MODAL *@
+    <div id="rating-overlay">
+        <div class="rating-box animate__animated animate__zoomIn">
+            <h3 style="font-weight: 800; margin-bottom: 0.5rem;">Call Ended</h3>
+            <p style="opacity:0.6; font-size: 0.9rem;">How would you rate your interaction?</p>
+
+            <div class="star-group">
+                <input type="radio" id="s5" name="stars" value="5"><label for="s5"><i class="bi bi-star-fill"></i></label>
+                <input type="radio" id="s4" name="stars" value="4"><label for="s4"><i class="bi bi-star-fill"></i></label>
+                <input type="radio" id="s3" name="stars" value="3"><label for="s3"><i class="bi bi-star-fill"></i></label>
+                <input type="radio" id="s2" name="stars" value="2"><label for="s2"><i class="bi bi-star-fill"></i></label>
+                <input type="radio" id="s1" name="stars" value="1"><label for="s1"><i class="bi bi-star-fill"></i></label>
+            </div>
+
+            <textarea id="comment" class="feedback-input" rows="3" placeholder="Tell us more about the service..."></textarea>
+
+            <button onclick="submitRating()" class="btn" style="background: var(--primary)">SUBMIT FEEDBACK</button>
+        </div>
+    </div>
+
+    @* ✅ FIX: Use reliable CDN for SignalR *@
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script>
+        let currentCallSid = "";
+        let activeCall = null;
+        let incomingStream = null;
+        let timerInterval, seconds = 0;
+        let isCallActive = false; // ✅ BLOCK DOUBLE CALL LOGIC
+        const ringtone = document.getElementById('ringtone');
+
+        // ✅ PEER ID ALIGNED WITH AGENT FORMATTING (Always lowercase node-user-email-com)
+        const peerId = ('node-@User.Identity.Name').replace(/[^a-z0-9]/gi, '-').toLowerCase();
+        const peer = new Peer(peerId, { debug: 1, secure: true });
+
+        // 1. Initialize SignalR to listen for call events
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/notificationHub")
+            .withAutomaticReconnect()
+            .build();
+
+        // 2. Capture Call SID and Trigger Ringtone
+        connection.on("IncomingWebRTCCall", (data) => {
+            // Guard: Ignore if already on a call
+            if (isCallActive) return;
+
+            currentCallSid = data.sid;
+            console.log("INCOMING_SIGNAL_LOCKED: SID " + data.sid);
+            ringtone.play().catch(e => console.log("User interaction required for audio"));
+            document.getElementById('status').innerText = "INCOMING ENCRYPTED SIGNAL...";
+            document.getElementById('call-avatar').style.background = "#ef4444";
+        });
+
+        // 10/10 Stability: Listen for Synchronized Hangup Signal from Agent (Point 9)
+        connection.on("ReceiveHangupSignal", () => {
+            ringtone.pause();
+            if (activeCall) activeCall.close();
+            cleanupNode();
+            showRatingScreen();
+        });
+
+        connection.start().then(() => {
+            console.log("SIGNALR_UPLINK_ESTABLISHED");
+            connection.invoke("JoinTicketGroup", "@Model.TicketID.ToString()");
+        }).catch(err => console.error("SIGNALR_FAULT: ", err));
+
+        peer.on('call', (call) => {
+            activeCall = call;
+            const joinBtn = document.getElementById('joinBtn');
+            const hangupBtn = document.getElementById('hangupBtn');
+
+            joinBtn.onclick = () => {
+                isCallActive = true;
+                ringtone.pause();
+
+                // ✅ Notify Agent to switch UI from "DIALING" to timer
+                connection.invoke("NotifyCallAccepted", "@Model.TicketID.ToString()");
+
+                navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+                    call.answer(stream);
+                    joinBtn.innerText = "LINK ESTABLISHED";
+                    joinBtn.style.background = "#3f3f46";
+                    joinBtn.disabled = true;
+                    hangupBtn.style.display = 'block';
+                    document.getElementById('status').innerText = "Signal Encrypted & Active";
+                    document.getElementById('call-avatar').style.background = "#10b981";
+
+                    call.on('stream', (remoteStream) => {
+                        const audio = new Audio();
+                        audio.srcObject = remoteStream;
+                        audio.play();
+                    });
+                }).catch(err => {
+                    alert("Handshake Failure: Microphone Access Required for Encrypted Uplink.");
+                });
+            };
+        });
+
+        function manualHangup() {
+            ringtone.pause();
+            if (activeCall) activeCall.close();
+            connection.invoke("EndCallSignal", "@Model.TicketID.ToString()");
+            cleanupNode();
+            showRatingScreen();
+        }
+
+        function cleanupNode() {
+            activeCall = null;
+            isCallActive = false;
+            if (incomingStream) {
+                incomingStream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        function showRatingScreen() {
+            document.getElementById('call-ui').style.display = 'none';
+            document.getElementById('rating-overlay').style.display = 'flex';
+        }
+
+        function submitRating() {
+            const stars = document.querySelector('input[name="stars"]:checked');
+            if (!stars) return alert("Please select a rating.");
+
+            const ratingData = {
+                callSid: currentCallSid,
+                stars: parseInt(stars.value),
+                feedback: document.getElementById('comment').value
+            };
+
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            fetch('/Dashboard/SubmitCustomerRating', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify(ratingData)
+            }).then(() => {
+                // Force reset state for 2nd call
+                window.location.reload();
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+﻿@model IEnumerable<ProLinkCX.Models.CallLog>
+@{
+    ViewData["Title"] = "Interaction Review Queue";
+    var agentScores = ViewBag.AgentScores as Dictionary<string, double> ?? new Dictionary<string, double>();
+}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+<style>
+    :root {
+        --foundation: #f8fafc;
+        --primary: #8dc63f; /* ✅ UPDATED TO PRO GREEN */
+        --primary-glow: rgba(141, 198, 63, 0.5); /* ✅ INTENSIFIED GLOW */
+        --slate-100: #f1f5f9;
+        --slate-400: #94a3b8;
+        --slate-900: #0f172a;
+        --warning: #f59e0b;
+        --card-radius: 28px;
+    }
+
+    body {
+        /* ✅ ADDED: BACKGROUND GREEN GLOW (BOTTOM RIGHT TO CENTER) */
+        background: radial-gradient(circle at 80% 80%, var(--primary-glow) 0%, rgba(248, 250, 252, 0) 70%), var(--foundation);
+        background-attachment: fixed;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--slate-900);
+        min-height: 100vh;
+    }
+
+    .ledger-shell {
+        background: rgba(255, 255, 255, 0.9); /* ✅ SEMI-TRANSPARENT GLASS LOOK */
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--slate-100);
+        border-radius: var(--card-radius);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+        overflow: hidden;
+    }
+
+    .audit-table thead th {
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--slate-400);
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--slate-100);
+    }
+
+    /* ✅ UPDATED: ROW HOVER HIGHLIGHT */
+    .audit-row {
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+        .audit-row:hover {
+            background-color: rgba(141, 198, 63, 0.05);
+        }
+
+    .node-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        background: var(--primary); /* ✅ UPDATED TO PRO GREEN */
+        color: white;
+        margin-right: 1.5rem;
+        border: 1px solid white;
+        box-shadow: 0 4px 10px rgba(141, 198, 63, 0.2);
+    }
+
+    .score-badge {
+        background: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fef3c7;
+        padding: 6px 14px;
+        border-radius: 100px;
+        font-weight: 800;
+        font-size: 0.75rem;
+    }
+
+    .text-primary {
+        color: var(--primary) !important;
+    }
+
+    /* Star Interaction UI */
+    .star-rating {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: center;
+        gap: 12px;
+    }
+
+        .star-rating input {
+            display: none;
+        }
+
+        .star-rating label {
+            font-size: 2.8rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .star-rating input:checked ~ label,
+            .star-rating label:hover,
+            .star-rating label:hover ~ label {
+                color: var(--warning) !important;
+            }
+
+    .btn-success {
+        background-color: var(--primary);
+        border-color: var(--primary);
+        box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+        .btn-success:hover {
+            background-color: #7ab334;
+            border-color: #7ab334;
+            box-shadow: 0 6px 20px var(--primary-glow);
+        }
+</style>
+<div class="container-fluid py-4 px-md-5 animate__animated animate__fadeIn">
+    <div class="mb-5">
+        <div class="small fw-bold text-muted text-uppercase mb-1" style="letter-spacing: 1.5px;">Compliance / Audit Flow</div>
+        <h1 class="fw-800 display-6">Reviews Queue</h1>
+        <p class="text-muted">Mayroon kang <span class="text-primary fw-bold">@Model.Count() calls</span> na kailangan i-evaluate.</p>
+    </div>
+   
+    <div class="ledger-shell">
+        <div class="table-responsive">
+            <table class="table audit-table align-middle mb-0 w-100">
+                <thead>
+                    <tr>
+                        <th style="width: 280px;">Agent Identity</th>
+                        <th>Customer Interaction</th>
+                        <th class="text-center">Session Length</th>
+                        <th>Timestamp</th>
+                        <th class="text-end px-5">Agent Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        double currentAgentAvg = agentScores.ContainsKey(item.AgentEmail ?? "") ? agentScores[item.AgentEmail] : 0;
+                        <tr class="audit-row" onclick="openScoreModal('@item.CallLogID', '@item.AgentEmail?.Split('@')[0]')">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="node-avatar shadow-sm">@(!string.IsNullOrEmpty(item.AgentEmail) ? item.AgentEmail.Substring(0, 1).ToUpper() : "A")</div>
+                                    <div>
+                                        <div class="fw-800 text-dark">@item.AgentEmail?.Split('@')[0].ToUpper()</div>
+                                        <div class="text-muted small font-monospace">REF: CL-@item.CallLogID.ToString("D4")</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><div class="fw-bold text-primary">@item.CustomerName</div></td>
+                            <td class="text-center"><span class="badge bg-light text-muted border px-3 py-2 rounded-pill fw-bold">@item.DurationInSeconds s</span></td>
+                            <td><div class="small fw-800 text-dark">@item.CreatedAt.ToString("MMM dd, yyyy")</div></td>
+                            <td class="text-end pe-5"><div class="score-badge"><i class="bi bi-star-fill"></i> @currentAgentAvg.ToString("F1")</div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="scoreModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 p-5 shadow-lg" style="border-radius:32px; background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px);">
+            <div class="text-center mb-5">
+                <div class="text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center shadow-sm" style="width:64px; height:64px; background: var(--primary);">
+                    <i class="bi bi-star-fill fs-3"></i>
+                </div>
+                <h4 class="fw-800 mb-1">Evaluate Signal</h4>
+                <p class="text-muted fw-bold small" id="scoringTarget">AGENT NODE: ---</p>
+            </div>
+            
+            <div class="mb-5 text-center">
+                <label class="form-label small fw-800 text-muted uppercase mb-3 d-block">Quality Score Selection</label>
+                <div class="star-rating">
+                    <input type="radio" id="input_star5" name="rating" value="5" /><label for="input_star5"><i class="bi bi-star-fill"></i></label>
+                    <input type="radio" id="input_star4" name="rating" value="4" /><label for="input_star4"><i class="bi bi-star-fill"></i></label>
+                    <input type="radio" id="input_star3" name="rating" value="3" /><label for="input_star3"><i class="bi bi-star-fill"></i></label>
+                    <input type="radio" id="input_star2" name="rating" value="2" /><label for="input_star2"><i class="bi bi-star-fill"></i></label>
+                    <input type="radio" id="input_star1" name="rating" value="1" /><label for="input_star1"><i class="bi bi-star-fill"></i></label>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label small fw-800 text-muted uppercase mb-2">Auditor Feedback</label>
+                <textarea class="form-control bg-light border-0 rounded-4 p-3" id="auditNotes" rows="3" placeholder="Input observations..."></textarea>
+            </div>
+            <div class="d-grid"><button class="btn btn-success py-3 rounded-pill fw-800" id="btnPublish" onclick="submitScore()">PUBLISH_SCORE_TO_SIGNAL_LEDGER</button></div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        let activeCallId = 0;
+        function openScoreModal(id, agent) {
+        activeCallId = id;
+        document.getElementById('scoringTarget').innerText = "AUDITING: " + agent.toUpperCase();
+        document.querySelectorAll('.star-rating input').forEach(i => i.checked = false);
+        document.getElementById('auditNotes').value = '';
+        new bootstrap.Modal(document.getElementById('scoreModal')).show();
+        }
+     
+        function submitScore() {
+                const ratingInput = document.querySelector('input[name="rating"]:checked');
+                if (!ratingInput) return alert("Pumili muna ng star rating.");
+
+                const publishBtn = document.getElementById('btnPublish');
+                publishBtn.disabled = true;
+                publishBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>SYNCHRONIZING...';
+
+                fetch('/Dashboard/SubmitQAAudit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        callLogId: parseInt(activeCallId),
+                        stars: parseInt(ratingInput.value),
+                        feedback: document.getElementById('auditNotes').value
+                    })
+                }).then(res => {
+                    if(res.ok) location.reload();
+                    else {
+                        alert("Ledger Rejected.");
+                        publishBtn.disabled = false;
+                        publishBtn.innerText = 'SUBMIT SCORE';
+                    }
+                });
+            }
+    </script>
+}

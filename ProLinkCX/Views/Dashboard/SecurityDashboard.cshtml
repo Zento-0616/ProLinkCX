@@ -1,0 +1,234 @@
+﻿@using ProLinkCX.Models
+@model List<ProLinkCX.Models.AuditLog>
+@{
+    ViewData["Title"] = "Security Infrastructure";
+}
+
+<style>
+    :root {
+        --bg-main: #f8fafc;
+        --primary: #8dc63f; /* ✅ UPDATED TO PRO GREEN */
+        --pro-green-glow: rgba(141, 198, 63, 0.5);
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --success: #8dc63f;
+        --slate-900: #0f172a;
+        --slate-400: #94a3b8;
+    }
+
+    body {
+        /* ✅ ADDED: BACKGROUND GREEN GLOW */
+        background: radial-gradient(circle at 80% 80%, var(--pro-green-glow) 0%, rgba(248, 250, 252, 0) 70%), var(--bg-main);
+        background-attachment: fixed;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: var(--slate-900);
+    }
+
+    .kpi-wrapper {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .stat-card-modern {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid #f1f5f9;
+        border-radius: 22px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+    }
+
+        /* ✅ UPDATED: KPI BOX GLOW ON HOVER */
+        .stat-card-modern:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -15px var(--pro-green-glow);
+            border-color: var(--primary);
+        }
+
+    .kpi-icon-tl {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-right: 1.25rem;
+        color: white;
+    }
+
+    .audit-container-modern {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+    }
+
+    .audit-header {
+        padding: 1.5rem 1.75rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .audit-table thead th {
+        color: var(--slate-400);
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        padding: 1rem 1.5rem;
+        border: none;
+    }
+
+    .audit-table tbody td {
+        padding: 1.25rem 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f8fafc;
+        font-size: 0.85rem;
+    }
+
+    .role-badge-dark {
+        background: var(--slate-900);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.65rem;
+        padding: 5px 12px;
+        border-radius: 8px;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .protocol-badge {
+        font-size: 0.7rem;
+        padding: 6px 14px;
+        border-radius: 100px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid transparent;
+    }
+
+    .protocol-success {
+        background: rgba(141, 198, 63, 0.1);
+        color: #166534;
+        border-color: rgba(141, 198, 63, 0.3);
+    }
+
+    .protocol-alert {
+        background: #fff1f2;
+        color: #e11d48;
+        border-color: #fee2e2;
+    }
+
+    .email-col {
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+</style>
+
+<div class="container-fluid py-4 px-lg-5 animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <span class="text-uppercase fw-800 mb-1 d-block" style="color: var(--primary); letter-spacing: 1.5px; font-size: 0.65rem;">Cyber Command Terminal</span>
+            <h1 class="fw-800 display-6 mb-0" style="letter-spacing: -1px;">Security Infrastructure</h1>
+        </div>
+        <div class="text-end">
+            <div class="badge bg-white border soft-shadow px-4 py-2 rounded-pill d-flex align-items-center shadow-sm" style="font-size: 0.75rem; color: var(--primary); border-color: var(--pro-green-glow) !important;">
+                <span class="spinner-grow spinner-grow-sm text-success me-2" style="width: 10px; height: 10px; color: var(--primary) !important;"></span>
+                <span class="fw-800 uppercase">SYSTEM_ONLINE</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="kpi-wrapper mb-5">
+        <div class="stat-card-modern">
+            <div class="kpi-icon-tl" style="background: var(--danger);"><i class="bi bi-shield-lock"></i></div>
+            <div>
+                <div class="h3 fw-800 mb-0">@ViewBag.LockedAccounts</div>
+                <div class="small text-muted text-uppercase fw-800" style="font-size: 0.6rem; letter-spacing: 1px;">Critical Alerts</div>
+            </div>
+        </div>
+        <div class="stat-card-modern">
+            <div class="kpi-icon-tl" style="background: var(--warning);"><i class="bi bi-pulse"></i></div>
+            <div>
+                <div class="h3 fw-800 mb-0">@ViewBag.FailedLoginsToday</div>
+                <div class="small text-muted text-uppercase fw-800" style="font-size: 0.6rem; letter-spacing: 1px;">Threat Detection</div>
+            </div>
+        </div>
+        <div class="stat-card-modern">
+            <div class="kpi-icon-tl" style="background: var(--primary);"><i class="bi bi-key-fill"></i></div>
+            <div>
+                <div class="h3 fw-800 mb-0">@ViewBag.TotalLogins</div>
+                <div class="small text-muted text-uppercase fw-800" style="font-size: 0.6rem; letter-spacing: 1px;">Data Integrity</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="audit-container-modern shadow-sm">
+        <div class="audit-header d-flex justify-content-between align-items-center">
+            <h6 class="fw-800 text-slate-900 mb-0 uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
+                <i class="bi bi-cpu-fill me-2" style="color: var(--primary)"></i> Operational Intelligence Stream
+            </h6>
+            <span class="badge bg-light text-muted border rounded-pill px-3 py-1 fw-bold" style="font-size: 0.6rem;">REAL-TIME SYNC</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table audit-table align-middle">
+                <thead>
+                    <tr>
+                        <th style="width: 18%;">Timestamp</th>
+                        <th style="width: 25%;">Identity Payload</th>
+                        <th style="width: 12%;">ACL Role</th>
+                        <th style="width: 25%;">Protocol Action</th>
+                        <th class="text-end" style="width: 20%;">Accessed Node</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var log in Model)
+                        {
+                            <tr class="animate__animated animate__fadeIn">
+                                <td class="timestamp-col">
+                                    <div class="fw-800">@log.Timestamp.ToString("HH:mm:ss")</div>
+                                    <div class="text-muted fw-bold" style="font-size: 0.6rem;">@log.Timestamp.ToString("MMM dd").ToUpper()</div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-opacity-10 p-1.5 rounded-3 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background: rgba(141, 198, 63, 0.1); color: var(--primary)">
+                                            <i class="bi bi-person-fill small"></i>
+                                        </div>
+                                        <span class="email-col">@log.UserEmail</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="role-badge-dark">@(string.IsNullOrEmpty(log.UserRole) ? "SYSTEM" : log.UserRole.ToUpper())</span>
+                                </td>
+                                <td>
+                                    @{
+                                        var isAlert = log.ActionPerformed.Contains("Failed") || log.ActionPerformed.Contains("Lock") || log.ActionPerformed.Contains("Delete");
+                                    }
+                                    <span class="protocol-badge @(isAlert ? "protocol-alert" : "protocol-success")">
+                                        <i class="bi @(isAlert ? "bi-shield-fill-exclamation" : "bi-patch-check-fill")"></i>
+                                        @log.ActionPerformed.ToUpper()
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <code class="fw-800" style="color: var(--primary); background: rgba(141, 198, 63, 0.05); padding: 6px 12px; border-radius: 8px; font-size: 0.7rem; border: 1px solid rgba(141, 198, 63, 0.2);">
+                                        /@log.PageAccessed
+                                    </code>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

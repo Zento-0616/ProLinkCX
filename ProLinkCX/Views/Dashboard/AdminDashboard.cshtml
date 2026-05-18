@@ -1,0 +1,177 @@
+﻿@{
+    ViewData["Title"] = "System Admin Control";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1 text-white">System Control Center</h2>
+            <p class="text-muted small">Root Authorization Required • ProLink CX Enterprise v2.0</p>
+        </div>
+        <div class="d-flex gap-3">
+            <div class="system-badge"><i class="bi bi-cpu-fill me-2"></i> KERNEL: ONLINE</div>
+            <div class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill">
+                <i class="bi bi-shield-lock-fill me-1"></i> HIGH SECURITY MODE
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card h-100">
+                <h6 class="nav-section-title px-0 mb-3">👥 User & Role Management</h6>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="stat-value">@ViewBag.TotalUsers <small class="fs-6 text-muted">Identities</small></div>
+                    <a href="/Identity/Account/Register" class="btn btn-prolink btn-sm">Add User</a>
+                </div>
+                <div class="small text-muted mb-2">Role Distribution:</div>
+                <div class="progress mb-3" style="height: 6px; background: rgba(255,255,255,0.05);">
+                    <div class="progress-bar" style="width: 20%; background: var(--pro-blue);"></div>
+                    <div class="progress-bar" style="width: 60%; background: var(--pro-green);"></div>
+                    <div class="progress-bar" style="width: 20%; background: #475569;"></div>
+                </div>
+                <div class="d-flex justify-content-between x-small text-muted" style="font-size: 10px;">
+                    <span>ADMINS</span><span>AGENTS</span><span>OTHERS</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card h-100">
+                <h6 class="nav-section-title px-0 mb-3">🔐 Security Policies</h6>
+                <div class="list-group list-group-flush bg-transparent">
+                    <div class="list-group-item bg-transparent border-secondary border-opacity-10 px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-white-50 small">MFA Enforcement</span>
+                        <span class="badge rounded-pill" style="background: rgba(141, 198, 63, 0.1); color: var(--pro-green);">@ViewBag.MFAStatus</span>
+                    </div>
+                    <div class="list-group-item bg-transparent border-secondary border-opacity-10 px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-white-50 small">Password Complexity</span>
+                        <span class="text-white small">@ViewBag.PasswordComplexity</span>
+                    </div>
+                    <div class="list-group-item bg-transparent border-0 px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-white-50 small">Session Timeout</span>
+                        <span class="text-white small">30 Mins</span>
+                    </div>
+                </div>
+                <button class="btn btn-outline-secondary btn-sm w-100 mt-3 rounded-pill">Update Policies</button>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card h-100">
+                <h6 class="nav-section-title px-0 mb-3">⚙️ System Configuration</h6>
+                <div class="p-3 rounded-3 mb-3" style="background: rgba(27, 50, 95, 0.1); border: 1px solid rgba(27, 50, 95, 0.2);">
+                    <div class="row text-center">
+                        <div class="col-6 border-end border-secondary border-opacity-25">
+                            <div class="text-white fw-bold small">SMTP</div>
+                            <div class="text-success x-small" style="font-size: 10px;">CONNECTED</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-white fw-bold small">API Gateway</div>
+                            <div class="text-success x-small" style="font-size: 10px;">ACTIVE</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-outline-primary btn-sm w-100 rounded-3"><i class="bi bi-sliders me-2"></i> Global Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-7">
+            <div class="table-dark-custom p-4">
+                <h6 class="nav-section-title px-0 mb-4 pt-0">📊 Global Ticket Distribution</h6>
+                <div style="height: 250px;">
+                    <canvas id="adminGlobalChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="table-dark-custom p-4 h-100">
+                <h6 class="nav-section-title px-0 mb-3 pt-0">💾 Backup & Recovery Control</h6>
+                <div class="text-center py-3">
+                    <div class="stat-label">Health Status</div>
+                    <div class="stat-value" style="color: var(--pro-green);">@ViewBag.BackupHealth</div>
+                    <p class="text-muted x-small mt-1">Last Full Backup: @ViewBag.LastBackup</p>
+                </div>
+                <div class="d-grid gap-2 mt-2">
+                    <button class="btn btn-prolink py-3"><i class="bi bi-cloud-arrow-up-fill me-2"></i> Run Manual Backup Now</button>
+                    <button class="btn btn-outline-danger btn-sm border-0">View Recovery Logs</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="table-dark-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="nav-section-title px-0 m-0 pt-0">🧾 System Audit Trail Summary</h6>
+                    <a href="/AuditLogs" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Open Full Audit Vault</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-borderless align-middle mb-0" style="--bs-table-bg: transparent;">
+                        <thead>
+                            <tr class="text-muted x-small" style="font-size: 10px;">
+                                <th>TIMESTAMP</th>
+                                <th>OPERATOR</th>
+                                <th>ACTION TAKEN</th>
+                                <th>MODULE</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            <tr>
+                                <td class="text-muted">Just Now</td>
+                                <td class="text-white">@User.Identity.Name</td>
+                                <td>System Control Login</td>
+                                <td><span class="badge bg-secondary bg-opacity-25">Admin</span></td>
+                                <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">45m ago</td>
+                                <td class="text-white">Backup_Daemon</td>
+                                <td>Incremental Sync Completed</td>
+                                <td><span class="badge bg-secondary bg-opacity-25">System</span></td>
+                                <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const ctx = document.getElementById('adminGlobalChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Open', 'In Progress', 'Escalated', 'Resolved', 'Closed'],
+                datasets: [{
+                    label: 'Tickets',
+                    data: [@ViewBag.OpenCount, 5, 2, @ViewBag.ResolvedCount, @ViewBag.ClosedCount],
+                    backgroundColor: [
+                        '#1b325f', 
+                        'rgba(27, 50, 95, 0.6)',
+                        '#ef4444', 
+                        '#8dc63f', 
+                        '#334155'
+                    ],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                }
+            }
+        });
+    </script>
+}

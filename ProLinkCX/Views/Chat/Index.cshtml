@@ -1,0 +1,430 @@
+﻿@model IEnumerable<ProLinkCX.Models.ChatMessage>
+@{
+    ViewData["Title"] = "Communication Hub";
+    string currentChannel = ViewBag.CurrentChannel?.ToString() ?? "Agent Hub";
+    string displayName = ViewBag.DisplayName?.ToString() ?? currentChannel;
+    var recentPeople = ViewBag.RecentPeople as List<string> ?? new List<string>();
+    bool isPrivate = currentChannel.Contains("@");
+}
+
+@* 
+    ====================================================================================
+    PROLINK CX - INTERNAL COMMUNICATION HUB (V2.8 HARDENED)
+    ====================================================================================
+    - Handshake: SignalR user:[email] Routing Protocol
+    - Styles: Glassmorphism Architecture
+    - Update: Pro-Green Brand Identity & Background Glow
+    ====================================================================================
+*@
+
+<style>
+    :root {
+        --glass: rgba(255, 255, 255, 0.9);
+        --pro-green: #8dc63f;
+        --pro-green-glow: rgba(141, 198, 63, 0.5);
+        --primary-gradient: linear-gradient(135deg, #8dc63f, #6fa32f); /* ✅ UPDATED TO PRO GREEN */
+        --sidebar-glass: rgba(248, 250, 252, 0.8);
+        --slate-900: #0f172a;
+    }
+
+    body {
+        /* ✅ ADDED: INTENSIFIED BACKGROUND GREEN GLOW */
+        background: radial-gradient(circle at 80% 80%, var(--pro-green-glow) 0%, rgba(248, 250, 252, 0) 70%), #f8fafc;
+        background-attachment: fixed;
+    }
+
+    .chat-app-container {
+        height: calc(100vh - 160px);
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+
+    .chat-sidebar {
+        width: 320px;
+        background: var(--sidebar-glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 24px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
+    }
+
+    .directory-label {
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #64748b;
+        padding: 0 1rem 0.5rem;
+    }
+
+    .search-container {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .directory-search {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.6rem 1rem 0.6rem 2.5rem;
+        font-size: 0.85rem;
+        width: 100%;
+        transition: all 0.2s;
+    }
+
+        .directory-search:focus {
+            border-color: var(--pro-green);
+            box-shadow: 0 0 0 4px rgba(141, 198, 63, 0.1);
+            outline: none;
+        }
+
+    .channel-link {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1.25rem;
+        margin: 0.2rem 0.75rem;
+        border-radius: 12px;
+        color: #475569;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+        .channel-link:hover {
+            background: rgba(141, 198, 63, 0.05);
+            color: var(--pro-green);
+        }
+
+        /* ✅ UPDATED: ACTIVE SELECT TO PRO GREEN GLOW */
+        .channel-link.active {
+            background: var(--pro-green);
+            color: white !important;
+            box-shadow: 0 4px 15px var(--pro-green-glow);
+        }
+
+    .hub-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        font-weight: 800;
+        font-size: 0.75rem;
+        color: white;
+    }
+
+    .chat-main {
+        flex-grow: 1;
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 24px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 10px 40px -15px rgba(0,0,0,0.08);
+    }
+
+    .messages-stream {
+        flex-grow: 1;
+        padding: 2rem;
+        overflow-y: auto;
+        background-image: radial-gradient(#e2e8f0 1.2px, transparent 1.2px);
+        background-size: 30px 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .teams-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        max-width: 80%;
+    }
+
+        .teams-row.me {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+    .msg-bubble {
+        padding: 1rem 1.25rem;
+        border-radius: 18px;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        line-height: 1.5;
+    }
+
+    .bubble-them {
+        background: white;
+        color: #1e293b;
+        border-bottom-left-radius: 4px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .bubble-me {
+        background: var(--primary-gradient);
+        color: white;
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 8px 20px -5px var(--pro-green-glow); /* ✅ GREEN GLOW */
+    }
+
+    .msg-meta {
+        font-size: 0.65rem;
+        font-weight: 800;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+    }
+
+    .chat-footer {
+        padding: 1.5rem;
+        background: white;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .input-wrapper-luxury {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 0.5rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .chat-input-field {
+        border: none;
+        background: transparent;
+        padding: 0.6rem 1rem;
+        flex-grow: 1;
+        outline: none;
+        font-size: 0.95rem;
+    }
+
+    .btn-send-luxury {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        padding: 0.6rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        transition: all 0.2s;
+    }
+
+        .btn-send-luxury:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px var(--pro-green-glow);
+        }
+
+    .avatar-circle {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: white;
+        flex-shrink: 0;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="container-fluid py-4 animate__animated animate__fadeIn">
+    <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+        <div>
+            <h2 class="h3 fw-800 text-dark mb-1">Internal Communication Hub</h2>
+            <p class="text-muted small mb-0">
+                @if (isPrivate)
+                {
+                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill" style="border-color: var(--pro-green) !important; color: var(--pro-green) !important">
+                        <i class="bi bi-shield-lock-fill me-1"></i> PRIVATE ENCRYPTED: @displayName
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                        <i class="bi bi-people-fill me-1"></i> HUB ACTIVE: #@currentChannel.ToUpper()
+                    </span>
+                }
+            </p>
+        </div>
+        <div class="system-badge bg-white border rounded-pill px-3 py-2 shadow-sm text-success fw-bold small">
+            <span id="conn-dot" class="spinner-grow spinner-grow-sm me-2 text-danger"></span>SIGNAL STATUS: <span id="conn-text">OFFLINE</span>
+        </div>
+    </div>
+
+    <div class="chat-app-container">
+        <div class="chat-sidebar">
+            <div class="search-container">
+                <div class="directory-label">Directory Research</div>
+                <div class="position-relative">
+                    <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"></i>
+                    <input type="text" id="userSearch" class="directory-search" placeholder="Search colleagues..." autocomplete="off">
+                </div>
+                <div id="searchResults" class="mt-2 rounded-3 shadow-lg bg-white border animate__animated animate__fadeInDown" style="position: absolute; z-index: 1050; width: 85%; display:none;"></div>
+            </div>
+
+            <div class="flex-grow-1 overflow-auto custom-scrollbar py-3">
+                <div class="directory-label mt-2">Operational Hubs</div>
+
+                @if (User.IsInRole("Agent") || User.IsInRole("TL") || User.IsInRole("Admin"))
+                {
+                    <a href="@Url.Action("Index", "Chat", new { channel = "Agent Hub" })" class="channel-link @(currentChannel == "Agent Hub" ? "active" : "")">
+                        <div class="hub-icon" style="background: var(--pro-green);">A</div> <span>Agent Hub</span>
+                    </a>
+                }
+                @if (User.IsInRole("IT Security") || User.IsInRole("Admin"))
+                {
+                    <a href="@Url.Action("Index", "Chat", new { channel = "IT Support Hub" })" class="channel-link @(currentChannel == "IT Support Hub" ? "active" : "")">
+                        <div class="hub-icon" style="background: #1e293b;">IT</div> <span>IT Support Hub</span>
+                    </a>
+                }
+
+                <div class="directory-label mt-4">Direct Encrypted Lines</div>
+                @foreach (var person in recentPeople)
+                {
+                    <a href="@Url.Action("Index", "Chat", new { channel = person })" class="channel-link @(currentChannel == person ? "active" : "")">
+                        <div class="avatar-circle bg-secondary me-3" style="width:28px; height:28px; font-size: 10px;">
+                            @(person.Length >= 1 ? person.Substring(0, 1).ToUpper() : "?")
+                        </div>
+                        <span class="text-truncate">@person.Split('@')[0]</span>
+                    </a>
+                }
+            </div>
+        </div>
+
+        <div class="chat-main">
+            <div class="p-3 px-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="avatar-circle" style="background: var(--primary-gradient)">
+                        @(displayName.Length >= 1 ? displayName.Substring(0, 1).ToUpper() : "?")
+                    </div>
+                    <div class="ms-3">
+                        <h6 class="mb-0 fw-bold text-dark">@displayName.ToUpper()</h6>
+                        <small class="text-success fw-bold" style="font-size: 0.65rem;">● SECURE_CHANNEL_UPLINK</small>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-light btn-sm border rounded-circle" style="width:36px; height:36px;"><i class="bi bi-telephone"></i></button>
+                </div>
+            </div>
+
+            <div id="chatMessages" class="messages-stream">
+                @foreach (var msg in Model)
+                {
+                    bool isMe = msg.SenderEmail == User.Identity.Name;
+                    <div class="teams-row @(isMe ? "me" : "them") animate__animated animate__fadeInUp">
+                        <div class="avatar-circle @(isMe ? "" : "bg-dark")" style="@(isMe ? "background: var(--primary-gradient)" : "background: #64748b")">
+                            @(msg.SenderEmail?.Substring(0, 1).ToUpper() ?? "?")
+                        </div>
+                        <div class="msg-bubble @(isMe ? "bubble-me" : "bubble-them") shadow-sm">
+                            <div class="msg-meta @(isMe ? "text-white-50" : "text-success")">
+                                @(isMe ? "YOU" : msg.SenderEmail?.Split('@')[0].ToUpper()) • @msg.Timestamp.ToString("HH:mm")
+                            </div>
+                            <div class="msg-content">@msg.Message</div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="chat-footer">
+                <div class="input-wrapper-luxury">
+                    <button class="btn btn-link text-muted p-2"><i class="bi bi-paperclip fs-5"></i></button>
+                    <input type="text" id="chatInput" class="chat-input-field" placeholder="Initialize encrypted signal to #@currentChannel.ToUpper()...">
+                    <button class="btn btn-send-luxury ms-2" id="sendBtn" onclick="sendChat()">
+                        SEND <i class="bi bi-arrow-right-short fs-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script>
+        var chatBox = document.getElementById("chatMessages");
+        if(chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+
+        const chatConnection = new signalR.HubConnectionBuilder()
+            .withUrl("/notificationHub")
+            .withAutomaticReconnect()
+            .build();
+
+        chatConnection.on("ReceiveChatMessage", function (user, channel, message) {
+            if (channel === "@currentChannel" || (channel === "@User.Identity.Name" && user === "@currentChannel")) {
+                var isMe = user === "@User.Identity?.Name";
+                var initials = user ? user.charAt(0).toUpperCase() : "?";
+                var senderDisplay = user ? user.split('@@')[0].toUpperCase() : "UNKNOWN";
+
+                var html = `
+                    <div class="teams-row ${isMe ? 'me' : 'them'} animate__animated animate__fadeInUp">
+                        <div class="avatar-circle ${isMe ? '' : 'bg-dark'}" style="${isMe ? 'background: var(--primary-gradient)' : 'background: #64748b'}">${initials}</div>
+                        <div class="msg-bubble ${isMe ? 'bubble-me' : 'bubble-them'} shadow-sm">
+                            <div class="msg-meta ${isMe ? 'text-white-50' : 'text-success'}">${isMe ? "YOU" : senderDisplay} • JUST NOW</div>
+                            <div class="msg-content">${message}</div>
+                        </div>
+                    </div>`;
+
+                if(chatBox) {
+                    chatBox.innerHTML += html;
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            }
+        });
+
+        chatConnection.start()
+            .then(function() {
+                document.getElementById("conn-dot").className = "spinner-grow spinner-grow-sm me-2 text-success";
+                document.getElementById("conn-text").innerText = "SYNCHRONIZED";
+                document.getElementById("conn-text").className = "text-success fw-bold";
+                chatConnection.invoke("JoinChat", "@currentChannel");
+            })
+            .catch(function(err) {
+                document.getElementById("conn-text").innerText = "FAULT_RETRYING";
+            });
+
+        window.sendChat = function() {
+            var msgInput = document.getElementById("chatInput");
+            var msg = msgInput.value;
+            if(msg.trim() === "") return;
+
+            if (chatConnection.state === signalR.HubConnectionState.Connected) {
+                chatConnection.invoke("SendInternalMessage", "@User.Identity?.Name", "@currentChannel", msg)
+                    .then(() => { msgInput.value = ""; })
+                    .catch(function(err) { alert("Transmission Failed."); });
+            }
+        };
+
+        document.getElementById("chatInput").addEventListener("keypress", function(e) { if(e.key === "Enter") sendChat(); });
+
+        document.getElementById("userSearch").addEventListener("keyup", function() {
+            var q = this.value;
+            var resDiv = document.getElementById("searchResults");
+            if(q.length > 2) {
+                resDiv.style.display = "block";
+                fetch('/Chat/SearchUser?query=' + q).then(res => res.json()).then(data => {
+                    resDiv.innerHTML = "";
+                    data.forEach(function(u) {
+                        var item = document.createElement("div");
+                        item.className = "p-3 border-bottom search-item-hover";
+                        item.style.cursor = "pointer";
+                        item.innerHTML = '<div class="d-flex align-items-center"><i class="bi bi-person-circle me-2 text-success"></i>' + u.name + '</div>';
+                        item.onclick = function() { location.href = '/Chat/Index?channel=' + u.email; };
+                        resDiv.appendChild(item);
+                    });
+                });
+            } else { resDiv.innerHTML = ""; resDiv.style.display = "none"; }
+        });
+    </script>
+}

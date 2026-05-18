@@ -1,0 +1,972 @@
+﻿@using ProLinkCX.Models
+@using Microsoft.AspNetCore.Identity
+@using System.Security.Cryptography
+@using System.Text
+@{
+    ViewData["Title"] = "Agent Workspace";
+    var recentSignals = ViewBag.RecentTickets as List<ProLinkCX.Models.Ticket> ?? new List<ProLinkCX.Models.Ticket>();
+
+    // ====================================================================================
+    // KERNEL UI HELPERS
+    // ====================================================================================
+
+    string GetInitials(string email)
+    {
+        if (string.IsNullOrEmpty(email)) return "??";
+        return email.Length >= 2 ? email.Substring(0, 2).ToUpper() : email.ToUpper();
+    }
+
+    string GetGravatarUrl(string email)
+    {
+        if (string.IsNullOrEmpty(email)) return "https://ui-avatars.com/api/?name=User&background=random";
+        using (var md5 = MD5.Create())
+        {
+            byte[] inputBytes = Encoding.ASCII.GetBytes(email.Trim().ToLower());
+            // ✅ FIX: Static access error resolved by using ComputeHash instance method
+            byte[] hashBytes = md5.ComputeHash(inputBytes);
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < hashBytes.Length; i++) sb.Append(hashBytes[i].ToString("X2"));
+            return $"https://www.gravatar.com/avatar/{sb.ToString().ToLower()}?s=128&d=retro";
+        }
+    }
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+    :root {
+        --foundation: #f8fafc;
+        --sidebar-void: #09090b;
+        --primary: #0062ff;
+        --primary-glow: rgba(0, 98, 255, 0.2);
+        --pro-green: #8dc63f;
+        --pro-green-glow: rgba(141, 198, 63, 0.6);
+        --glass-surface: rgba(255, 255, 255, 0.88);
+        --danger: #ff3b3b;
+        --success: #8dc63f;
+        --warning: #f59e0b;
+        --slate-100: #f1f5f9;
+        --slate-400: #94a3b8;
+        --slate-700: #334155;
+        --slate-900: #0f172a;
+        --card-radius: 28px;
+        --font-main: 'Plus Jakarta Sans', sans-serif;
+        --premium-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.03), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+    }
+
+    body {
+        /* ✅ INTENSIFIED GREEN GLOW: Spreading from bottom-right towards the center */
+        background: radial-gradient(circle at 80% 80%, var(--pro-green-glow) 0%, rgba(248, 250, 252, 0) 60%), var(--foundation);
+        background-attachment: fixed;
+        font-family: var(--font-main);
+        color: var(--slate-900);
+        overflow-x: hidden;
+    }
+
+    /* ✅ LOGO BRANDING: CX TO GREEN */
+    .header-main-title span {
+        color: var(--pro-green);
+    }
+
+    .op-header {
+        margin-bottom: 3rem;
+        padding-top: 1rem;
+    }
+
+    .node-breadcrumb {
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--slate-400);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .system-status-pill {
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #d1fae5;
+        padding: 8px 20px;
+        border-radius: 100px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3.5rem;
+    }
+
+    .kpi-luxury-card {
+        background: #ffffff;
+        border: 1px solid var(--slate-100);
+        border-radius: var(--card-radius);
+        padding: 1.75rem;
+        display: flex;
+        align-items: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--premium-shadow);
+        position: relative;
+        overflow: hidden;
+    }
+
+        /* ✅ INTENSIFIED KPI GLOW: Stronger green highlight on hover */
+        .kpi-luxury-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px -12px var(--pro-green-glow);
+            border-color: var(--pro-green);
+        }
+
+    .kpi-icon-box {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-right: 1.25rem;
+        color: white;
+    }
+
+    .shell-container {
+        background: #ffffff;
+        border: 1px solid var(--slate-100);
+        border-radius: var(--card-radius);
+        box-shadow: var(--premium-shadow);
+        overflow: hidden;
+    }
+
+    .shell-header {
+        padding: 1.5rem 2.5rem;
+        border-bottom: 1px solid #f8fafc;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255,255,255,0.8);
+        backdrop-filter: blur(10px);
+    }
+
+    .ticket-row {
+        display: flex;
+        padding: 1.25rem 2.5rem;
+        border-bottom: 1px solid #f8fafc;
+        transition: all 0.3s ease;
+        text-decoration: none !important;
+        color: inherit;
+        align-items: center;
+    }
+
+        .ticket-row:hover {
+            background-color: #fbfcfe;
+        }
+
+    .node-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.1rem;
+        margin-right: 1.5rem;
+        background: #e2e8f0;
+        color: #475569;
+        flex-shrink: 0;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .ticket-meta {
+        flex-grow: 1;
+        overflow: hidden;
+    }
+
+    .sender-email {
+        font-weight: 800;
+        font-size: 1rem;
+        color: var(--slate-900);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* ✅ PRESENCE TEXT LABELS: High visibility Online/Offline indicators */
+    .presence-text {
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 6px;
+        letter-spacing: 0.5px;
+    }
+    .status-online {
+        color: var(--pro-green);
+        background: rgba(141, 198, 63, 0.1);
+        border: 1px solid rgba(141, 198, 63, 0.3);
+    }
+    .status-offline {
+        color: var(--slate-400);
+        background: var(--slate-100);
+        border: 1px solid var(--slate-400);
+    }
+
+    .subject-text {
+        font-weight: 600;
+        font-size: 0.88rem;
+        color: var(--primary);
+        margin: 2px 0;
+    }
+
+    .btn-uplink {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: white;
+        border: 1px solid #e2e8f0;
+        color: var(--slate-900);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.3s;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+        .btn-uplink:hover {
+            background: var(--pro-green);
+            color: white;
+            border-color: var(--pro-green);
+            box-shadow: 0 10px 20px var(--pro-green-glow);
+        }
+
+    .status-pill {
+        font-size: 0.65rem;
+        font-weight: 800;
+        padding: 6px 14px;
+        border-radius: 100px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-block;
+    }
+
+    /* ✅ UPDATED: VIDEO TERMINAL UI WITH STABLE PIP */
+    #call-popup {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 1000px;
+        background: white;
+        z-index: 10000;
+        border-radius: 35px;
+        box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.5);
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--slate-100);
+    }
+
+    .video-grid-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        height: 600px;
+        position: relative;
+    }
+
+    .video-viewport {
+        position: relative;
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .remote-video-feed {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .local-agent-pip {
+        position: absolute;
+        bottom: 25px;
+        left: 25px;
+        width: 200px;
+        height: 140px;
+        border-radius: 18px;
+        border: 3px solid white;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        background: #111;
+        object-fit: cover;
+        z-index: 100;
+    }
+
+    .voice-avatar-mode {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        background: var(--foundation);
+    }
+
+    .tactical-sidebar {
+        background: #f8fafc;
+        border-left: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        padding: 25px;
+        position: relative;
+        z-index: 115;
+    }
+
+    .call-btn-strip {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 20px;
+        z-index: 120;
+    }
+
+    .btn-circle-ctrl {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        transition: 0.3s;
+        cursor: pointer;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    /* ✅ FIX: VISIBILITY FOR MUTE BUTTON */
+    .btn-mute {
+        background: var(--slate-700);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .btn-mute.active {
+            background: var(--danger);
+            color: white;
+        }
+
+    .btn-hangup-tactical {
+        background: var(--danger);
+        color: white;
+        transform: scale(1.15);
+    }
+
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(8px);
+        z-index: 9999;
+    }
+
+    .id-tag-floating {
+        position: absolute;
+        top: 30px;
+        left: 30px;
+        padding: 8px 20px;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(10px);
+        border-radius: 100px;
+        color: white;
+        font-weight: 800;
+        font-size: 0.75rem;
+        z-index: 105;
+        letter-spacing: 1px;
+    }
+
+    /* ✅ NEW: AGENT CHAT UI IN SIDEBAR */
+    .agent-popup-chat-container {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        background: white;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    #agent-chat-history {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 15px;
+        font-size: 0.8rem;
+    }
+
+    #resolution-modal {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 360px;
+        background: white;
+        z-index: 10001;
+        border-radius: 28px;
+        padding: 30px;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .star-gold {
+        color: #f59e0b;
+    }
+
+    /* ✅ RESPONSIVE MODE: VIDEO CALL UI */
+    @@media (max-width: 991px) {
+        #call-popup {
+            width: 100vw;
+            height: 100vh;
+            border-radius: 0;
+            top: 0;
+            left: 0;
+            transform: none;
+        }
+
+        .video-grid-container {
+            grid-template-columns: 1fr;
+            height: 100vh;
+        }
+
+        .tactical-sidebar {
+            display: none !important;
+        }
+
+        .local-agent-pip {
+            width: 120px;
+            height: 90px;
+            bottom: 120px;
+            left: 20px;
+        }
+
+        .call-btn-strip {
+            bottom: 30px;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4 px-md-5 animate__animated animate__fadeIn">
+
+    @* HEADER SECTION *@
+    <div class="op-header d-flex justify-content-between align-items-end">
+        <div>
+            <div class="node-breadcrumb"><i class="bi bi-cpu-fill text-primary"></i> Operations Hub / PRO-LX-01</div>
+            <h1 class="header-main-title fw-800 display-5 mb-0">Workspace <span>CX</span> Console</h1>
+        </div>
+        <div class="system-status-pill shadow-sm">
+            <div id="signaling-dot" style="width:10px; height:10px; background:#10b981; border-radius:50%"></div>
+            <span id="signaling-text">UPLINK SECURE</span>
+        </div>
+    </div>
+
+    @* KPI METRIC CLUSTER *@
+    <div class="kpi-row">
+        <div class="kpi-luxury-card">
+            <div class="kpi-icon-box" style="background: #eef2ff; color: #4f46e5;"><i class="bi bi-envelope-at-fill"></i></div>
+            <div class="kpi-data">
+                <div class="kpi-label small text-muted font-bold uppercase" style="letter-spacing: 1px;">Active Inbox</div>
+                <div class="h3 fw-800 mb-0">@(ViewBag.OpenTickets ?? 0)</div>
+            </div>
+        </div>
+        <div class="kpi-luxury-card">
+            <div class="kpi-icon-box" style="background: #fffbeb; color: #d97706;"><i class="bi bi-clock-history"></i></div>
+            <div class="kpi-data">
+                <div class="kpi-label small text-muted font-bold uppercase" style="letter-spacing: 1px;">Queue</div>
+                <div class="h3 fw-800 mb-0">@(ViewBag.PendingTickets ?? 0)</div>
+            </div>
+        </div>
+        <div class="kpi-luxury-card">
+            <div class="kpi-icon-box" style="background: #f0fdf4; color: var(--pro-green);"><i class="bi bi-shield-check"></i></div>
+            <div class="kpi-data">
+                <div class="kpi-label small text-muted font-bold uppercase" style="letter-spacing: 1px;">Resolved Today</div>
+                <div class="h3 fw-800 mb-0">@(ViewBag.ResolvedToday ?? 0)</div>
+            </div>
+        </div>
+        @* PERFORMANCE KPI *@
+        <div class="kpi-luxury-card">
+            <div class="kpi-icon-box" style="background: #fff7ed; color: #ea580c;"><i class="bi bi-star-fill"></i></div>
+            <div class="kpi-data">
+                <div class="kpi-label small text-muted font-bold uppercase" style="letter-spacing: 1px;">Quality Score</div>
+                <div class="h3 fw-800 mb-0">@(ViewBag.AvgPerformance ?? "0.0")</div>
+            </div>
+        </div>
+    </div>
+
+    @* LIVE OPS & SIDEBAR GRID *@
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="shell-container shadow-sm mb-4">
+                <div class="shell-header">
+                    <h6 class="fw-800 mb-0">Live Operation</h6>
+                    <span class="badge bg-light text-muted rounded-pill px-3">@recentSignals.Count Signals Synced</span>
+                </div>
+
+                <div class="shell-body" style="min-height: 400px;">
+                    @if (!recentSignals.Any())
+                    {
+                        <div class="p-5 text-center text-muted">
+                            <i class="bi bi-cloud-check display-3 mb-3 opacity-10"></i>
+                            <h5 class="fw-bold">No Active Signals</h5>
+                        </div>
+                    }
+                    else
+                    {
+                        foreach (var ticket in recentSignals)
+                        {
+                            <div class="ticket-row animate__animated animate__fadeIn" id="row-@ticket.TicketID">
+
+                                <div class="node-avatar shadow-sm" style="background: @(ticket.Status == "Resolved" ? "#ecfdf5" : "#f1f5f9")">
+                                    @GetInitials(ticket.SenderEmail)
+                                </div>
+
+                                <div class="ticket-meta">
+                                    <div class="sender-email">
+                                        @ticket.SenderEmail
+                                        @* ✅ ONLINE/OFFLINE TEXT LABEL *@
+                                        <span class="presence-text status-offline" data-presence-label="@ticket.SenderEmail.ToLower()">Offline</span>
+                                    </div>
+                                    <div class="subject-text">@ticket.Subject</div>
+                                    <div class="d-flex align-items-center mt-1">
+                                        <div id="status-badge-@ticket.TicketID" class="status-pill @(ticket.Status == "Resolved" ? "badge-resolved" : "badge-pending")">
+                                            @(string.IsNullOrEmpty(ticket.Status) || ticket.Status == "Open" ? "Pending" : ticket.Status)
+                                        </div>
+                                        <div class="ticket-timestamp ms-2 small text-muted fw-bold">
+                                            <i class="bi bi-clock"></i> @ticket.CreatedAt.AddHours(8).ToString("h:mm tt")
+                                            <span class="mx-1">•</span> @ticket.CreatedAt.AddHours(8).ToString("MMM dd").ToUpper()
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-end d-flex gap-2">
+                                    @* ✅ BUTTON 1: VOICE CALL *@
+                                    <button class="btn-uplink" onclick="startCallSession('@ticket.SenderEmail', '@ticket.TicketID', false)" title="Voice Handshake">
+                                        <i class="bi bi-telephone-fill"></i>
+                                    </button>
+                                    @* ✅ BUTTON 2: VIDEO CALL *@
+                                    <button class="btn-uplink" style="color: var(--pro-green);" onclick="startCallSession('@ticket.SenderEmail', '@ticket.TicketID', true)" title="Video Handshake">
+                                        <i class="bi bi-camera-video-fill"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            @* PERFORMANCE REVIEW SIDEBAR SECTION *@
+            <div class="shell-container shadow-sm p-4 mb-4 border-0" style="background: white;">
+                <h6 class="fw-800 mb-4 text-uppercase" style="font-size: 0.75rem; letter-spacing: 1.5px;">
+                    <i class="bi bi-chat-square-text-fill text-primary me-2"></i>Performance Review
+                </h6>
+
+                <div id="qa-feedback-stream">
+                    @if (ViewBag.MyRecentAudits != null)
+                    {
+                        var audits = ViewBag.MyRecentAudits as List<CallLog>;
+                        if (audits != null && audits.Any())
+                        {
+                            foreach (var audit in audits)
+                            {
+                                string[] parts = audit.Disposition.Split('|');
+                                string feedbackRaw = parts.Length > 0 ? parts[0] : "Record synced";
+                                string evaluatorRaw = parts.Length > 1 ? parts[1].Replace("Evaluator:", "").Trim() : "System";
+
+                                string feedbackText = "Standard quality compliance maintained.";
+                                if (feedbackRaw.Contains('-'))
+                                {
+                                    feedbackText = feedbackRaw.Split('-')[1].Trim();
+                                }
+
+                                int s = 0;
+                                var scoreParts = audit.Disposition.Split(' ');
+                                if (scoreParts.Length > 1) { int.TryParse(scoreParts[1], out s); }
+
+                                <div class="p-3 rounded-4 bg-light mb-3 border border-opacity-10 animate__animated animate__fadeInUp">
+                                    <div class="d-flex justify-content-between small fw-bold mb-2">
+                                        <span class="text-primary">@(evaluatorRaw.Contains("@") ? evaluatorRaw.Split('@')[0].ToUpper() : evaluatorRaw.ToUpper())</span>
+                                        <span class="star-gold">
+                                            @for (int i = 0; i < s; i++)
+                                            {
+                                                <i class="bi bi-star-fill"></i>
+                                            }
+                                        </span>
+                                    </div>
+                                    <p class="x-small text-dark mb-1 fw-bold italic">"@feedbackText"</p>
+                                    <div class="text-muted" style="font-size:0.6rem;">UPDATED: @audit.CreatedAt.AddHours(8).ToString("MMM dd, HH:mm")</div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center py-5 text-muted small italic">Awaiting QA evaluations...</div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* OVERLAYS *@
+<div class="popup-overlay" id="popup-overlay"></div>
+
+@* ✅ RE-ENGINEERED: INTEGRATED VOICE & VIDEO TERMINAL *@
+<div id="call-popup">
+    <div class="video-grid-container">
+        <div class="video-viewport">
+            <div class="id-tag-floating" id="popup-node-id">SIGNALING...</div>
+
+            @* Video Feeds (Visible only in Video Mode) *@
+            <video id="remote-video-el" class="remote-video-feed" autoplay playsinline></video>
+            <video id="local-video-el" class="local-agent-pip" autoplay playsinline muted></video>
+
+            @* Voice Avatar (Visible only in Voice Mode) *@
+            <div id="voice-avatar-box" class="voice-avatar-mode">
+                <img id="popup-avatar" src="" style="width: 120px; height: 120px; border-radius: 50%; border: 5px solid var(--slate-100); margin-bottom: 20px;">
+                <h3 id="popup-name" class="fw-800 mb-1">User Node</h3>
+                <p id="popup-email" class="text-muted small mb-0"></p>
+                <div class="h2 font-monospace mt-4" id="call-timer" style="color:var(--slate-900)">DIALING...</div>
+            </div>
+
+            <div class="call-btn-strip">
+                <button class="btn-circle-ctrl btn-mute" onclick="toggleMute()" id="mute-btn" title="Mute/Unmute"><i class="bi bi-mic-fill"></i></button>
+                <button class="btn-circle-ctrl btn-mute" onclick="toggleCamera()" id="cam-btn" title="Camera Toggle"><i class="bi bi-camera-video-fill"></i></button>
+                <button class="btn-circle-ctrl btn-hangup-tactical" onclick="endCallSession()" title="Hang Up"><i class="bi bi-telephone-x-fill"></i></button>
+            </div>
+        </div>
+        <div class="tactical-sidebar">
+            <h6 class="fw-800 small text-uppercase mb-3" style="letter-spacing: 1px;"><i class="bi bi-cpu-fill text-primary me-2"></i>Signal Handshake</h6>
+
+            <div class="mb-3">
+                <button class="btn btn-primary btn-sm w-100 rounded-pill py-2 fw-800 shadow-sm" onclick="provisionOrder()">
+                    <i class="bi bi-cart-plus-fill me-2"></i> PROVISION ORDER
+                </button>
+            </div>
+
+            @* ✅ CHAT SYSTEM INTEGRATED INTO SIDEBAR *@
+            <div class="agent-popup-chat-container">
+                <div id="agent-chat-history"></div>
+                <div class="p-2 border-top">
+                    <div class="input-group input-group-sm">
+                        <input type="text" id="agent-chat-input" class="form-control" placeholder="Type message...">
+                        <button class="btn btn-primary" onclick="sendAgentChat()"><i class="bi bi-send"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-auto">
+                <div class="alert alert-info border-0 rounded-4 shadow-sm p-3 mb-0" style="font-size: 0.7rem;">
+                    <p class="fw-bold text-dark mb-1"><i class="bi bi-shield-check me-1"></i> ENCRYPTED UPLINK</p>
+                    <p class="mb-0 text-muted">WebRTC session is active.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="resolution-modal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:30px; border-radius:24px; z-index:10001; width:350px; text-align:center; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+    <h5 class="fw-800 mb-3">Communication Handled</h5>
+    <p class="small text-muted mb-4">Choose final status for this signal:</p>
+    <button class="btn btn-primary w-100 mb-2 rounded-pill fw-bold" onclick="setFinalStatus('Resolved')">MARK AS RESOLVED</button>
+    <button class="btn btn-outline-secondary w-100 rounded-pill fw-bold" onclick="setFinalStatus('Pending')">KEEP AS PENDING</button>
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script>
+        // ====================================================================
+        // SIGNALR REAL-TIME PROTOCOL INITIALIZATION
+        // ====================================================================
+        let peer, timerInterval, seconds = 0, currentActiveId = null, currentCallSid = null, currentTargetEmail = null;
+        let localStream = null, isMuted = false, isCamOff = false;
+
+        let callSessionActive = false;
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/notificationHub")
+            .withAutomaticReconnect()
+            .build();
+
+        connection.on("CallAccepted", () => {
+            clearInterval(timerInterval);
+            seconds = 0;
+            document.getElementById('call-timer').innerText = "00:00";
+            timerInterval = setInterval(() => {
+                seconds++;
+                let m = Math.floor(seconds / 60).toString().padStart(2, '0');
+                let s = (seconds % 60).toString().padStart(2, '0');
+                document.getElementById('call-timer').innerText = m + ":" + s;
+            }, 1000);
+        });
+
+        // ✅ REAL-TIME PRESENCE HANDLER (TEXT LABELS)
+        connection.on("UserPresenceChanged", (email, isOnline) => {
+            updatePresenceUI(email, isOnline);
+        });
+
+        connection.on("BulkPresenceUpdate", (emailList) => {
+            emailList.forEach(email => updatePresenceUI(email, true));
+        });
+
+        function updatePresenceUI(email, isOnline) {
+            const elements = document.querySelectorAll(`[data-presence-label="${email.toLowerCase()}"]`);
+            elements.forEach(el => {
+                if (isOnline) {
+                    el.innerText = "Online";
+                    el.classList.add('status-online');
+                    el.classList.remove('status-offline');
+                } else {
+                    el.innerText = "Offline";
+                    el.classList.add('status-offline');
+                    el.classList.remove('status-online');
+                }
+            });
+        }
+
+        connection.on("ReceiveHangupSignal", () => {
+            endCallSession(true);
+        });
+
+        connection.on("ReceiveChatMessage", (sender, channel, message) => {
+            const hist = document.getElementById('agent-chat-history');
+            if(!hist) return;
+
+            const isMe = sender.toLowerCase() === "@User.Identity.Name".toLowerCase();
+            hist.innerHTML += `<div class="mb-1 ${isMe ? 'text-end' : ''}">
+                <span class="badge ${isMe ? 'bg-primary' : 'bg-light text-dark'}" style="white-space:normal; text-align:left; max-width:85%">${message}</span>
+            </div>`;
+            hist.scrollTop = hist.scrollHeight;
+        });
+
+        connection.start().then(() => {
+            // ✅ REQUEST INITIAL PRESENCE ON START
+            connection.invoke("GetInitialPresence");
+        }).catch(console.error);
+
+        // ====================================================================
+        // TELEPHONY HANDSHAKE PROTOCOLS (VOICE + VIDEO)
+        // ====================================================================
+        function startCallSession(email, ticketId, withVideo = false) {
+
+            if (callSessionActive) return;
+            callSessionActive = true;
+
+            currentActiveId = ticketId;
+            currentTargetEmail = email;
+            seconds = 0;
+
+            // UI Reset
+            document.getElementById('call-timer').innerText = "DIALING...";
+            document.getElementById('popup-node-id').innerText = "REF-" + ticketId;
+            document.getElementById('popup-avatar').src = `https://unavatar.io/${email}?fallback=https://ui-avatars.com/api/?name=${encodeURIComponent(email)}&background=random&color=fff&bold=true`;
+            document.getElementById('popup-name').innerText = email.split('\x40')[0].toUpperCase().replace('.', ' ');
+            document.getElementById('popup-email').innerText = email;
+            document.getElementById('agent-chat-history').innerHTML = '';
+
+            // Toggle Display Modes
+            if(withVideo) {
+                document.getElementById('voice-avatar-box').style.display = 'none';
+                document.getElementById('local-video-el').style.display = 'block';
+                document.getElementById('remote-video-el').style.display = 'block';
+                document.getElementById('cam-btn').style.display = 'flex';
+            } else {
+                document.getElementById('voice-avatar-box').style.display = 'flex';
+                document.getElementById('local-video-el').style.display = 'none';
+                document.getElementById('remote-video-el').style.display = 'none';
+                document.getElementById('cam-btn').style.display = 'none';
+            }
+
+            document.getElementById('popup-overlay').style.display = 'block';
+            document.getElementById('call-popup').style.display = 'block';
+
+            const joinTask = connection.state === signalR.HubConnectionState.Connected
+                ? connection.invoke("JoinTicketGroup", ticketId.toString())
+                : Promise.resolve();
+
+            joinTask.catch(err => console.warn("SIGNALR_GROUP_WARN:", err)).finally(() => {
+
+                // Call the correct endpoint based on mode
+                const endpoint = withVideo ? '/Voice/InitiateVideoOutbound' : '/Voice/InitiateOutbound';
+
+                fetch(endpoint + '?to=' + encodeURIComponent(ticketId), { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => { if (data.success) currentCallSid = data.sid; });
+
+                const myId = ("agent-" + "@User.Identity.Name".replace(/[^a-z0-9]/gi, '-') + "-" + Date.now()).toLowerCase();
+                peer = new Peer(myId, { debug: 1, secure: true });
+
+                const targetId = ("node-" + email.replace(/[^a-z0-9]/gi, '-')).toLowerCase();
+
+                peer.on('open', () => {
+                    navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo })
+                        .then(stream => {
+                            localStream = stream;
+                            // ✅ CRITICAL FIX: Ensure local feed is attached to PiP immediately
+                            document.getElementById('local-video-el').srcObject = stream;
+
+                            const call = peer.call(targetId, stream);
+                            if (call) {
+                                call.on('stream', remoteStream => {
+                                    if(withVideo) {
+                                        document.getElementById('remote-video-el').srcObject = remoteStream;
+                                    } else {
+                                        const audio = new Audio();
+                                        audio.srcObject = remoteStream;
+                                        audio.play();
+                                    }
+                                });
+                            }
+                        })
+                        .catch(err => {
+                            console.error("HARDWARE_IO_FAULT:", err);
+                            alert("Media Access Required.");
+                            hardResetSession();
+                        });
+                });
+
+                peer.on('error', err => {
+                    console.error("PEERJS_KERNEL_ERR:", err);
+                    if (['peer-unavailable', 'network', 'socket-error'].includes(err.type)) {
+                        hardResetSession();
+                    }
+                });
+            });
+        }
+
+        // ✅ MEDIA CONTROLS
+        function toggleMute() {
+            if(!localStream) return;
+            isMuted = !isMuted;
+            localStream.getAudioTracks()[0].enabled = !isMuted;
+            document.getElementById('mute-btn').classList.toggle('active', isMuted);
+            document.getElementById('mute-btn').innerHTML = isMuted ? '<i class="bi bi-mic-mute-fill"></i>' : '<i class="bi bi-mic-fill"></i>';
+        }
+
+        function toggleCamera() {
+            if(!localStream) return;
+            isCamOff = !isCamOff;
+            localStream.getVideoTracks()[0].enabled = !isCamOff;
+            document.getElementById('cam-btn').classList.toggle('active', isCamOff);
+            document.getElementById('cam-btn').innerHTML = isCamOff ? '<i class="bi bi-camera-video-off-fill"></i>' : '<i class="bi bi-camera-video-fill"></i>';
+        }
+
+        function sendAgentChat() {
+            const input = document.getElementById('agent-chat-input');
+            if(input.value.trim() && currentTargetEmail) {
+                connection.invoke("SendInternalMessage", "@User.Identity.Name", currentTargetEmail, input.value.trim());
+                input.value = '';
+            }
+        }
+
+        function provisionOrder() {
+            const email = document.getElementById('popup-email').innerText;
+            if (email && currentActiveId) {
+                const url = `/Orders/AutoProvision?email=${encodeURIComponent(email)}&ticketId=${currentActiveId}`;
+                window.open(url, '_blank');
+            }
+        }
+
+        function hardResetSession() {
+            try {
+                if (peer) { peer.disconnect(); peer.destroy(); }
+                if (localStream) { localStream.getTracks().forEach(t => t.stop()); }
+                clearInterval(timerInterval);
+            } catch (e) {} finally {
+                peer = null;
+                localStream = null;
+                currentActiveId = null;
+                currentCallSid = null;
+                callSessionActive = false;
+                document.getElementById('call-popup').style.display = 'none';
+                document.getElementById('popup-overlay').style.display = 'none';
+                document.getElementById('resolution-modal').style.display = 'none';
+            }
+        }
+
+        function endCallSession(isRemote = false) {
+            try {
+                if (peer) { peer.disconnect(); peer.destroy(); }
+                if (localStream) { localStream.getTracks().forEach(track => track.stop()); }
+                clearInterval(timerInterval);
+
+                if (!isRemote && currentActiveId) {
+                    connection.invoke("EndCallSignal", currentActiveId.toString());
+                }
+            } catch (err) {
+                console.warn("LIFECYCLE_CLEANUP_WARNING:", err);
+            } finally {
+                peer = null;
+                localStream = null;
+                document.getElementById('call-popup').style.display = 'none';
+                document.getElementById('popup-overlay').style.display = 'none';
+                document.getElementById('resolution-modal').style.display = 'block';
+            }
+        }
+
+        function setFinalStatus(status) {
+            const ticketData = new FormData();
+            ticketData.append('id', currentActiveId || 0);
+            ticketData.append('status', status);
+
+            document.getElementById('resolution-modal').style.display = 'none';
+
+            fetch('/Tickets/UpdateStatus', { method: 'POST', body: ticketData })
+                .then(response => response.json())
+                .then(res => {
+                    if (res.success && currentCallSid) {
+                        const callData = new FormData();
+                        callData.append('sid', currentCallSid);
+                        callData.append('duration', seconds);
+                        callData.append('disposition', status);
+                        return fetch('/Voice/EndCall', { method: 'POST', body: callData });
+                    }
+                })
+                .then(() => {
+                    callSessionActive = false;
+                    currentActiveId = null;
+                    currentCallSid = null;
+                    location.reload();
+                })
+                .catch(() => {
+                    callSessionActive = false;
+                    currentActiveId = null;
+                    currentCallSid = null;
+                    location.reload();
+                });
+        }
+
+        document.getElementById('agent-chat-input')?.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') sendAgentChat();
+        });
+    </script>
+}

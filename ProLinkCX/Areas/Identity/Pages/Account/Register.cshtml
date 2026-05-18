@@ -1,0 +1,296 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Identity Provisioning";
+}
+<style>
+    :root {
+        --pro-green: #8dc63f;
+        --pro-green-glow: rgba(141, 198, 63, 0.5);
+        --glass: rgba(255, 255, 255, 0.9);
+        --primary-gradient: linear-gradient(135deg, #8dc63f, #6fa32f); /* ✅ UPDATED TO PRO GREEN */
+        --foundation: #f8fafc;
+    }
+
+    body {
+        /* ✅ ADDED: BACKGROUND GREEN GLOW (BOTTOM RIGHT TO CENTER) */
+        background: radial-gradient(circle at 80% 80%, var(--pro-green-glow) 0%, rgba(248, 250, 252, 0) 70%), var(--foundation);
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+
+    .provision-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 85vh;
+        padding: 2rem 0;
+    }
+
+    .stat-card-modern {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 28px;
+        max-width: 950px;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    }
+
+    .form-pane {
+        padding: 3.5rem;
+        background: white;
+    }
+
+    .form-label-modern {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+
+    .input-icon-group {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+        .input-icon-group i {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1.1rem;
+            z-index: 10;
+        }
+
+    .form-control-modern {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 0.85rem 1rem 0.85rem 3.2rem;
+        color: #1e293b;
+        transition: all 0.2s ease;
+        width: 100%;
+    }
+
+        /* ✅ UPDATED: INPUT FOCUS GLOW */
+        .form-control-modern:focus {
+            background: #fff;
+            border-color: var(--pro-green);
+            box-shadow: 0 0 0 4px rgba(141, 198, 63, 0.1);
+            outline: none;
+        }
+
+    .info-pane {
+        padding: 3.5rem;
+        background: rgba(141, 198, 63, 0.02); /* ✅ LIGHT GREEN TINT */
+        border-left: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .protocol-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 1.5rem;
+    }
+
+    .protocol-icon {
+        width: 28px;
+        height: 28px;
+        background: rgba(141, 198, 63, 0.1);
+        color: var(--pro-green);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    /* ✅ UPDATED: EXECUTE BUTTON PRO GREEN GLOW */
+    .btn-execute {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        padding: 1.1rem;
+        font-weight: 700;
+        width: 100%;
+        box-shadow: 0 10px 20px -5px var(--pro-green-glow);
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+    }
+
+        .btn-execute:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px var(--pro-green-glow);
+            filter: brightness(1.1);
+            color: white;
+        }
+
+    /* ✅ UPDATED: TACTICAL NOTE GREEN THEME */
+    .tactical-note {
+        background: rgba(141, 198, 63, 0.05);
+        border-radius: 16px;
+        padding: 1.25rem;
+        border: 1px solid rgba(141, 198, 63, 0.2);
+        display: flex;
+        gap: 12px;
+    }
+
+    /* ✅ UPDATED: ACCENT COLORS */
+    .text-pro-green {
+        color: var(--pro-green) !important;
+    }
+
+    .bg-pro-green-subtle {
+        background-color: rgba(141, 198, 63, 0.1) !important;
+        color: var(--pro-green) !important;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-provision {
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @@media (max-width: 991px) {
+        .stat-card-modern {
+            grid-template-columns: 1fr;
+        }
+
+        .info-pane {
+            display: none;
+        }
+    }
+</style>
+<div class="container py-4">
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item small"><a href="/Dashboard" class="text-decoration-none text-muted">Cyber Command</a></li>
+                <li class="breadcrumb-item small active fw-bold text-pro-green">Credential Generation</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold text-dark">Identity Provisioning</h1>
+    </div>
+ 
+    <div class="provision-container">
+        <div class="stat-card-modern border-0 animate-provision">
+
+            <div class="form-pane">
+                <div class="mb-5">
+                    <h3 class="fw-bold text-dark mb-1">New Employee ID</h3>
+                    <p class="text-muted">Register an authorized node for the system kernel.</p>
+                </div>
+
+                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-4" role="alert"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="Input.Email" class="form-label-modern">Corporate Email Address</label>
+                        <div class="input-icon-group">
+                            <i class="bi bi-envelope-at-fill"></i>
+                            <input asp-for="Input.Email" class="form-control-modern" autocomplete="username" placeholder="e.g. user@prolinkcx.com" />
+                        </div>
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Input.Password" class="form-label-modern">Temporary Password</label>
+                        <div class="input-icon-group">
+                            <i class="bi bi-shield-lock-fill"></i>
+                            <input asp-for="Input.Password" class="form-control-modern" type="password" autocomplete="new-password" placeholder="Minimum 8 characters" />
+                        </div>
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Input.ConfirmPassword" class="form-label-modern">Confirm Security Key</label>
+                        <div class="input-icon-group">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <input asp-for="Input.ConfirmPassword" class="form-control-modern" type="password" autocomplete="new-password" placeholder="Verify password string" />
+                        </div>
+                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                    </div>
+
+                    <button id="registerSubmit" type="submit" class="btn-execute">
+                        <i class="bi bi-person-plus-fill me-2"></i> EXECUTE PROVISIONING
+                    </button>
+                </form>
+
+                <div class="tactical-note mt-5">
+                    <i class="bi bi-info-circle-fill text-pro-green fs-5"></i>
+                    <p class="small text-dark mb-0 opacity-75">
+                        <strong>Kernel Notification:</strong> User roles must be manually mapped in SSMS or the Admin Role Manager after execution to maintain root-level security.
+                    </p>
+                </div>
+            </div>
+
+            <div class="info-pane">
+                <div class="text-center mb-5">
+                    <div class="bg-pro-green-subtle rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-fingerprint" style="font-size: 3rem;"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark text-uppercase letter-spacing-1">Security Protocols</h6>
+                </div>
+
+                <div class="protocol-item">
+                    <div class="protocol-icon"><i class="bi bi-check2"></i></div>
+                    <div>
+                        <div class="fw-bold text-dark small">Email Validation</div>
+                        <p class="x-small text-muted mb-0">Verify corporate domain alignment.</p>
+                    </div>
+                </div>
+
+                <div class="protocol-item">
+                    <div class="protocol-icon"><i class="bi bi-check2"></i></div>
+                    <div>
+                        <div class="fw-bold text-dark small">Complexity Check</div>
+                        <p class="x-small text-muted mb-0">Enforce string entropy standards.</p>
+                    </div>
+                </div>
+
+                <div class="protocol-item">
+                    <div class="protocol-icon"><i class="bi bi-check2"></i></div>
+                    <div>
+                        <div class="fw-bold text-dark small">Creation Log</div>
+                        <p class="x-small text-muted mb-0">Automatic entry into Audit Ledger.</p>
+                    </div>
+                </div>
+
+                <div class="protocol-item opacity-50">
+                    <div class="protocol-icon bg-secondary-subtle text-secondary"><i class="bi bi-dash"></i></div>
+                    <div>
+                        <div class="fw-bold text-dark small">Role Mapping</div>
+                        <p class="x-small text-muted mb-0">Manual authorization required.</p>
+                    </div>
+                </div>
+
+                <div class="mt-auto pt-5 text-center">
+                    <span class="badge bg-dark rounded-pill px-3 py-2 font-monospace x-small">VERSION: PROLINK_CX_5.8</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

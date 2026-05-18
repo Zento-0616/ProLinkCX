@@ -1,0 +1,305 @@
+﻿@model IEnumerable<ProLinkCX.Models.Order>
+@{
+    ViewData["Title"] = "Executive Sales Ledger";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+    :root {
+        --foundation: #f8fafc;
+        --primary: #8dc63f; /* ✅ UPDATED TO PRO-GREEN */
+        --primary-glow: rgba(141, 198, 63, 0.4); /* ✅ GREEN GLOW */
+        --card-radius: 28px;
+        --font-main: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+        /* ✅ ADDED: INTENSIFIED BACKGROUND GREEN GLOW (BOTTOM RIGHT TO CENTER) */
+        background: radial-gradient(circle at 85% 85%, var(--primary-glow) 0%, rgba(248, 250, 252, 0) 65%), var(--foundation);
+        background-attachment: fixed;
+        font-family: var(--font-main);
+        color: #0f172a;
+        min-height: 100vh;
+    }
+
+    /* KPI BOX DESIGN - SYNCED WITH LEADERSHIP DASHBOARDS */
+    .kpi-wrapper {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .stat-card-modern {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid #f1f5f9;
+        border-radius: 22px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+    }
+
+        .stat-card-modern:hover {
+            transform: translateY(-8px);
+            /* ✅ UPDATED: KPI HOVER GLOW TO PRO-GREEN */
+            box-shadow: 0 25px 50px -15px var(--primary-glow);
+            border-color: var(--primary);
+        }
+
+    .kpi-icon-tl {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-right: 1.25rem;
+        color: white;
+    }
+
+    /* MASTER TABLE STYLING */
+    .ledger-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 28px;
+        overflow: hidden;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+    }
+
+    .audit-table thead th {
+        color: #94a3b8;
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 0.65rem;
+        letter-spacing: 1.5px;
+        padding: 1.25rem 1.5rem;
+        border: none;
+    }
+
+    .audit-table tbody tr:hover {
+        background-color: rgba(141, 198, 63, 0.05); /* ✅ GREEN SELECTION */
+    }
+
+    .audit-table tbody td {
+        padding: 1.25rem 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f8fafc;
+        font-size: 0.85rem;
+    }
+
+    .revenue-code {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 800;
+        color: #10b981;
+    }
+
+    .agent-tag {
+        background: var(--primary);
+        color: white;
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 6px;
+    }
+
+    /* Watermark Effect */
+    .pdf-watermark {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        font-size: 8rem;
+        font-weight: 900;
+        color: rgba(141, 198, 63, 0.05);
+        z-index: -1;
+        pointer-events: none;
+        user-select: none;
+        text-transform: uppercase;
+    }
+
+    /* ✅ BUTTON RE-STYLING */
+    .btn-primary {
+        background-color: var(--primary) !important;
+        border: none !important;
+        box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 6px 18px var(--primary-glow);
+        }
+
+    .btn-outline-primary {
+        color: var(--primary) !important;
+        border-color: var(--primary) !important;
+    }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+
+    .text-primary {
+        color: var(--primary) !important;
+    }
+</style>
+
+<div class="container-fluid py-4 px-lg-5 animate__animated animate__fadeIn">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <div class="small fw-800 text-muted uppercase mb-1" style="letter-spacing: 1.5px;">Super Admin / Revenue Command</div>
+            <h1 class="fw-800 display-5 mb-0" style="letter-spacing: -1.5px;">Commercial Oversight Ledger</h1>
+        </div>
+        <div class="d-flex gap-3">
+            @* ✅ PDF PREVIEW BUTTON: Triggers the lazy load via JS *@
+            <button class="btn btn-outline-primary rounded-pill px-4 fw-800 shadow-sm" onclick="initPdfTerminal()">
+                <i class="bi bi-eye-fill me-2"></i> VIEW PDF
+            </button>
+            <a asp-action="GenerateOrderReport" asp-route-preview="false" class="btn btn-primary rounded-pill px-4 fw-800 shadow-sm">
+                <i class="bi bi-download me-2"></i> DOWNLOAD PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI GRID -->
+    <div class="kpi-wrapper mb-5">
+        <div class="stat-card-modern">
+            <div class="kpi-icon-tl" style="background: #10b981;"><i class="bi bi-cash-coin"></i></div>
+            <div>
+                <div class="h3 fw-800 mb-0 text-success">₱@ViewBag.GrossRevenue.ToString("N2")</div>
+                <div class="small text-muted text-uppercase fw-800" style="font-size: 0.6rem; letter-spacing: 1px;">Gross Floor Revenue</div>
+            </div>
+        </div>
+        <div class="stat-card-modern">
+            <div class="kpi-icon-tl" style="background: var(--primary);"><i class="bi bi-person-check-fill"></i></div>
+            <div>
+                <div class="h3 fw-800 mb-0">@ViewBag.TopAgent</div>
+                <div class="small text-muted text-uppercase fw-800" style="font-size: 0.6rem; letter-spacing: 1px;">Top Performance Agent</div>
+            </div>
+        </div>
+        <div class="stat-card-modern">
+            <div class="kpi-icon-tl" style="background: #f59e0b;"><i class="bi bi-cart-check-fill"></i></div>
+            <div>
+                <div class="h3 fw-800 mb-0">@ViewBag.TotalTransactions</div>
+                <div class="small text-muted text-uppercase fw-800" style="font-size: 0.6rem; letter-spacing: 1px;">Success Order</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MASTER ORDER LEDGER -->
+    <div class="ledger-container shadow-pro">
+        <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="fw-800 mb-0 uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">
+                <i class="bi bi-cpu-fill text-primary me-2"></i> Cross-Agent Sales Ledger
+            </h6>
+            <span class="badge bg-light text-muted border rounded-pill px-3 py-1 fw-bold" style="font-size: 0.6rem;">READ ONLY</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table audit-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Operational Reference</th>
+                        <th>Customer</th>
+                        <th>Inventory</th>
+                        <th>Assigned Agent</th>
+                        <th class="text-end pe-4">Gross Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr class="animate__animated animate__fadeIn">
+                            <td class="ps-4">
+                                <div class="fw-800 text-dark">#ORD-@order.OrderID.ToString("D4")</div>
+                                <div class="text-muted small fw-bold">REF-@order.TicketID?.ToString("D4")</div>
+                            </td>
+                            <td>
+                                <div class="fw-700 text-primary" style="font-size: 0.8rem;">@order.CustomerName</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border-0 p-2 px-3 rounded-pill fw-bold">@order.Product?.ProductName</span>
+                            </td>
+                            <td>
+                                <span class="agent-tag">@order.AgentEmail?.Split('@')[0].ToUpper()</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="revenue-code h5 mb-0">₱@order.TotalAmount.ToString("N2")</div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-4 bg-light bg-opacity-50 border-top text-center">
+            <p class="text-muted x-small mb-0 fw-bold">
+                <i class="bi bi-shield-lock-fill me-1"></i> THIS REVENUE BUFFER IS CRYPTOGRAPHICALLY SYNCED WITH THE SQL KERNEL.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- PDF PREVIEW MODAL -->
+<div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+            <div class="modal-header bg-dark text-white border-0 p-4">
+                <div class="d-flex align-items-center gap-3">
+                    @* ✅ MODAL ICON COLOR UPDATE *@
+                    <div class="p-2 rounded-3" style="background: var(--primary)"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+                    <h5 class="modal-title fw-800">Commercial Ledger Preview</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" onclick="resetPdfTerminal()"></button>
+            </div>
+            <div class="modal-body p-0 bg-secondary bg-opacity-10" style="height: 80vh;">
+                @* Watermark for Preview Mode *@
+                <div class="pdf-watermark">CONFIDENTIAL</div>
+                @* ✅ PDF IFRAME: SRC is empty by default to prevent auto-loading bugs *@
+                <iframe id="pdf-ledger-frame" src="about:blank" class="w-100 h-100 border-0"></iframe>
+            </div>
+            <div class="modal-footer bg-white border-0 p-4">
+                <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal" onclick="resetPdfTerminal()">Close Terminal</button>
+                <a asp-action="GenerateOrderReport" asp-route-preview="false" class="btn btn-primary rounded-pill px-4 fw-800 shadow">
+                    <i class="bi bi-download me-2"></i> DOWNLOAD AS ATTACHMENT
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ✅ BUG FIX: PDF Logic - Prevents auto-popup annoyance
+        function initPdfTerminal() {
+            const frame = document.getElementById('pdf-ledger-frame');
+            // Only set the source when requested by user click
+            frame.src = "@Url.Action("GenerateOrderReport", new { preview = true })";
+
+            // Show the modal manually via JS
+            const myModal = new bootstrap.Modal(document.getElementById('pdfPreviewModal'));
+            myModal.show();
+        }
+
+        function resetPdfTerminal() {
+            // Clear iframe to free memory and prevent accidental background loads
+            document.getElementById('pdf-ledger-frame').src = "about:blank";
+        }
+
+        // Ensure no modal shows on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const modalEl = document.getElementById('pdfPreviewModal');
+            if(modalEl) {
+                const bModal = bootstrap.Modal.getInstance(modalEl);
+                if(bModal) bModal.hide();
+            }
+        });
+    </script>
+}

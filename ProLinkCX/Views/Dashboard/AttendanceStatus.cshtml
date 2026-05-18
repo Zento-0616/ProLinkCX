@@ -1,0 +1,177 @@
+﻿@model IEnumerable<ProLinkCX.Models.AuditLog>
+@{
+    ViewData["Title"] = "Attendance Monitor";
+}
+
+<style>
+    :root {
+        --glass: rgba(255, 255, 255, 0.85);
+        --hr-purple: #a855f7;
+        --hr-gradient: linear-gradient(135deg, #a855f7, #7c3aed);
+    }
+
+    .stat-card-modern {
+        background: var(--glass);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 24px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
+    }
+
+        .stat-card-modern:hover {
+            transform: translateY(-5px);
+        }
+
+    .kpi-icon-status {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-right: 1.25rem;
+        color: white;
+    }
+
+    .table-luxury {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .table-luxury thead th {
+            background: rgba(248, 250, 252, 0.5);
+            color: #64748b;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 800;
+            padding: 1.25rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table-luxury tbody td {
+            padding: 1.25rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+    .status-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+    }
+
+    .pulse-green {
+        background: #22c55e;
+        box-shadow: 0 0 0 rgba(34, 197, 94, 0.4);
+        animation: pulse-g 2s infinite;
+    }
+
+    @@keyframes pulse-g {
+        0% {
+            box-shadow: 0 0 0 0px rgba(34, 197, 94, 0.7);
+        }
+
+        100% {
+            box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item small text-muted">Human Resources</li>
+                    <li class="breadcrumb-item small active fw-bold text-purple" style="color:var(--hr-purple)">Attendance & Status</li>
+                </ol>
+            </nav>
+            <h1 class="h2 fw-bold text-dark mb-0">Personnel Monitor</h1>
+        </div>
+        <div class="badge bg-white border px-3 py-2 rounded-pill shadow-sm text-dark fw-bold">
+            <span class="status-indicator pulse-green"></span> SYSTEM_KERNEL_SYNCED
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="stat-card-modern border-0 border-start border-success border-4 shadow-sm">
+                <div class="kpi-icon-status bg-success shadow-sm"><i class="bi bi-person-check-fill"></i></div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-dark">@ViewBag.PresentCount</div>
+                    <div class="small text-muted fw-bold text-uppercase">Present Today</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card-modern border-0 border-start border-danger border-4 shadow-sm">
+                <div class="kpi-icon-status bg-danger shadow-sm"><i class="bi bi-person-x-fill"></i></div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-dark">@ViewBag.AbsentCount</div>
+                    <div class="small text-muted fw-bold text-uppercase">Absent / Offline</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card-modern border-0 border-start border-warning border-4 shadow-sm">
+                <div class="kpi-icon-status bg-warning shadow-sm"><i class="bi bi- suitcase-lg-fill"></i></div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-dark">@ViewBag.OnLeaveCount</div>
+                    <div class="small text-muted fw-bold text-uppercase">Approved Leave</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card-modern d-block bg-white border-0 p-0 overflow-hidden shadow-sm">
+        <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-purple" style="color:var(--hr-purple)"></i>Real-Time Activity Logs</h5>
+            <span class="badge bg-light text-muted border">LAST 10 SIGNALS</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table-luxury">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Employee Node</th>
+                        <th>Module Affected</th>
+                        <th>Action Performed</th>
+                        <th class="text-end pe-4">Signal Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary-subtle text-primary rounded-circle me-3 d-flex align-items-center justify-content-center fw-bold" style="width:35px; height:35px; font-size:0.8rem">
+                                        @(log.UserEmail?.Substring(0, 1).ToUpper() ?? "S")
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark mb-0">@(log.UserEmail?.Split('@')[0] ?? "SYSTEM")</div>
+                                        <div class="x-small text-muted font-monospace">@log.UserEmail</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">@log.ModuleName</span></td>
+                            <td class="text-muted small fw-bold">@log.ActionPerformed</td>
+                            <td class="text-end pe-4">
+                                <div class="small fw-bold text-dark">@log.Timestamp.ToString("hh:mm tt")</div>
+                                <div class="x-small text-muted">@log.Timestamp.ToString("MMM dd, yyyy")</div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,143 @@
+﻿@model ProLinkCX.Models.Ticket
+
+@{
+    ViewData["Title"] = "Modify Ticket";
+}
+
+<style>
+    :root {
+        --glass: rgba(255, 255, 255, 0.9);
+        --primary-gradient: linear-gradient(135deg, #0062ff, #004ecc);
+    }
+
+    .edit-card-wrapper {
+        display: flex;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+
+    .stat-card-modern {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 24px;
+        width: 100%;
+        max-width: 650px;
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .form-label-modern {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control-modern {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.8rem 1rem;
+        color: #1e293b;
+        transition: all 0.2s ease;
+    }
+
+        .form-control-modern:focus {
+            background: #fff;
+            border-color: #0062ff;
+            box-shadow: 0 0 0 4px rgba(0, 98, 255, 0.1);
+            outline: none;
+        }
+</style>
+
+<div class="container py-4">
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item small"><a href="/Tickets" class="text-decoration-none text-muted">Stream</a></li>
+                <li class="breadcrumb-item small active fw-bold text-primary">Edit Uplink</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold text-dark">Data Correction</h1>
+    </div>
+
+    <div class="edit-card-wrapper">
+        <div class="stat-card-modern border-0">
+            <div class="p-4 border-bottom bg-light bg-opacity-25 d-flex align-items-center">
+                <div class="bg-primary text-white rounded-3 me-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px;">
+                    <i class="bi bi-pencil-square fs-4"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0">Modify Ticket</h5>
+                    <p class="small text-muted mb-0">Update system logs for Node #@Model.TicketID</p>
+                </div>
+            </div>
+
+            <div class="p-4 p-md-5">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                    <input type="hidden" asp-for="TicketID" />
+                    <input type="hidden" asp-for="CreatedAt" />
+
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <label asp-for="CustomerName" class="form-label-modern">Customer Name</label>
+                            <input asp-for="CustomerName" class="form-control-modern w-100" />
+                            <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Subject" class="form-label-modern">Subject</label>
+                            <input asp-for="Subject" class="form-control-modern w-100" />
+                            <span asp-validation-for="Subject" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label-modern">Full Problem Discretion</label>
+                            <textarea asp-for="Description" class="form-control-modern w-100" rows="5"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Status" class="form-label-modern">Status</label>
+                            <select asp-for="Status" class="form-select form-control-modern">
+                                <option value="Good">Good</option>
+                                <option value="ASAP">ASAP</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Priority" class="form-label-modern">Priority</label>
+                            <select asp-for="Priority" class="form-select form-control-modern">
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="ASAP">ASAP</option>
+                                <option value="Critical">Critical</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 d-grid gap-3">
+                        <button type="submit" class="btn btn-primary rounded-pill py-3 fw-bold shadow-sm" style="background:var(--primary-gradient); border:none;">
+                            Apply Changes
+                        </button>
+                        <a asp-action="Index" class="btn btn-light border rounded-pill py-2 text-muted fw-bold">
+                            Cancel / Back to Stream
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

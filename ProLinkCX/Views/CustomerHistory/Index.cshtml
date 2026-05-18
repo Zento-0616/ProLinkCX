@@ -1,0 +1,22 @@
+﻿<div class="container-fluid">
+    <h2 class="text-white fw-bold mb-4">👤 Customer History Module</h2>
+    <form asp-action="Index" method="get" class="mb-5">
+        <div class="input-group" style="max-width: 500px;">
+            <input type="text" name="searchName" class="form-control bg-dark border-secondary text-white" placeholder="Search customer name...">
+            <button class="btn btn-prolink">Search Profile</button>
+        </div>
+    </form>
+
+    @if (ViewBag.CustomerName != null)
+    {
+        <h4 class="text-primary mb-3">Records for: @ViewBag.CustomerName</h4>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="stat-card"><h6>Tickets Found</h6><div class="stat-value">@ViewBag.Tickets.Count</div></div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card"><h6>Calls Found</h6><div class="stat-value">@ViewBag.Calls.Count</div></div>
+            </div>
+        </div>
+    }
+</div>

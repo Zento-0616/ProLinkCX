@@ -1,0 +1,155 @@
+﻿@{
+    ViewData["Title"] = "Data Persistence Hub";
+}
+<style>
+    :root {
+        --foundation: #f8fafc;
+        --pro-green: #8dc63f; /* ✅ BRAND GREEN */
+        --pro-green-glow: rgba(141, 198, 63, 0.5); /* ✅ INTENSIFIED GLOW */
+        --slate-100: #f1f5f9;
+        --slate-200: #e2e8f0;
+        --slate-800: #1e293b;
+        --slate-900: #0f172a;
+        --card-radius: 28px;
+    }
+
+    body {
+        /* ✅ ADDED: BACKGROUND GREEN GLOW (BOTTOM RIGHT TO CENTER) */
+        background: radial-gradient(circle at 80% 80%, var(--pro-green-glow) 0%, rgba(248, 250, 252, 0) 70%), var(--foundation);
+        background-attachment: fixed;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        min-height: 100vh;
+    }
+
+    .tactical-hub {
+        max-width: 900px;
+        margin: 4rem auto;
+    }
+
+    .main-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--slate-100);
+        border-radius: var(--card-radius);
+        padding: 3.5rem;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-strip {
+        background: rgba(248, 250, 252, 0.6);
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1.5px solid var(--slate-200);
+    }
+
+    .btn-snapshot {
+        background: var(--slate-900);
+        color: white;
+        border: none;
+        padding: 1.25rem;
+        border-radius: 20px;
+        font-weight: 800;
+        width: 100%;
+        transition: all 0.3s;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+        .btn-snapshot:hover {
+            transform: translateY(-3px);
+            /* ✅ UPDATED: HOVER GLOW TO PRO GREEN */
+            box-shadow: 0 15px 30px var(--pro-green-glow);
+            background: var(--pro-green);
+        }
+
+    .sync-animation {
+        width: 60px;
+        height: 60px;
+        /* ✅ UPDATED: ICON CONTAINER COLOR */
+        background: var(--pro-green);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin: 0 auto 2rem;
+        box-shadow: 0 0 25px var(--pro-green-glow);
+    }
+
+    /* ✅ UPDATED: TEXT ACCENTS */
+    .text-primary {
+        color: var(--pro-green) !important;
+    }
+
+    .breadcrumb-item.active {
+        color: var(--pro-green) !important;
+    }
+
+    .spinner-border.text-primary {
+        color: var(--pro-green) !important;
+    }
+</style>
+<div class="container tactical-hub animate__animated animate__fadeInUp">
+    <div class="mb-5 text-center">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb justify-content-center mb-2">
+                <li class="breadcrumb-item small text-muted text-uppercase fw-bold">Governance</li>
+                <li class="breadcrumb-item small active fw-bold text-uppercase">Persistence Hub</li>
+            </ol>
+        </nav>
+        <h1 class="fw-bold text-slate-900 tracking-tight">Disaster Recovery & Backup</h1>
+        <p class="text-muted small fw-bold">Mano-manong i-trigger ang SQL database snapshot para ma-secure ang mga tactical signals bilang SSMS compatible ledger.</p>
+    </div>
+
+    <div class="main-card shadow-sm text-center">
+        <div class="sync-animation">
+            <i class="bi bi-database-fill-up"></i>
+        </div>
+
+        <div class="row g-3 mb-5">
+            <div class="col-md-6">
+                <div class="stat-strip">
+                    <span class="text-muted fs-xs fw-bold text-uppercase d-block mb-1" style="font-size: 0.65rem;">Last Data Snapshot</span>
+                    <span class="fw-800 text-dark">@ViewBag.LastSnapshot</span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-strip">
+                    <span class="text-muted fs-xs fw-bold text-uppercase d-block mb-1" style="font-size: 0.65rem;">Integrity Status</span>
+                    <span class="fw-800 text-success"><i class="bi bi-check-circle-fill me-1"></i> READY FOR UPLINK</span>
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="InitializeSnapshot" method="post" id="snapshotForm">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-snapshot shadow-sm" onclick="showLoader()">
+                <i class="bi bi-shield-lock-fill me-2"></i> INITIALIZE SQL SNAPSHOT (.SQL)
+            </button>
+        </form>
+
+        <div id="loaderArea" class="mt-4 d-none">
+            <div class="spinner-border text-primary spinner-border-sm me-2"></div>
+            <span class="text-muted small fw-bold font-monospace">EXTRACTING_SQL_LEDGER_BUFFER...</span>
+        </div>
+
+        <div class="mt-5 p-4 rounded-4 text-start" style="background: rgba(141, 198, 63, 0.05); border: 1px solid rgba(141, 198, 63, 0.1);">
+            <div class="d-flex align-items-center mb-2">
+                <i class="bi bi-info-circle-fill text-primary me-2"></i>
+                <span class="fw-bold text-slate-800 small uppercase" style="font-size: 0.7rem;">SSMS Recovery Protocol</span>
+            </div>
+            <p class="small text-muted mb-0 lh-sm fw-bold">Ang i-ge-generate na file ay naglalaman ng schema-specific data scripts. Maaari itong i-run direktang sa <strong>SQL Server Management Studio</strong> para sa full node restoration.</p>
+        </div>
+    </div>
+</div>
+<script>
+    function showLoader() {
+    document.getElementById('loaderArea').classList.remove('d-none');
+    setTimeout(() => {
+    alert("UPLINK_SYNC: Ang iyong SQL snapshot ay na-generate na at handa na para sa download.");
+    }, 1000);
+    }
+</script>

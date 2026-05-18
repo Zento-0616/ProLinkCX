@@ -1,0 +1,296 @@
+﻿@model IEnumerable<ProLinkCX.Models.Candidate>
+@{
+    ViewData["Title"] = "Talent Acquisition Hub";
+}
+
+<style>
+    :root {
+        --glass: rgba(255, 255, 255, 0.85);
+        --hr-purple: #a855f7;
+        --hr-gradient: linear-gradient(135deg, #a855f7, #7c3aed);
+    }
+
+    .stat-card-modern {
+        background: var(--glass);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 24px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
+    }
+
+        .stat-card-modern:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px -10px rgba(168, 85, 247, 0.15);
+        }
+
+    .kpi-icon-rec {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        margin-right: 1.25rem;
+        color: white;
+        box-shadow: 0 8px 15px -5px rgba(168, 85, 247, 0.4);
+    }
+
+    .table-luxury {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .table-luxury thead th {
+            background: rgba(248, 250, 252, 0.5);
+            color: #64748b;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 800;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table-luxury tbody td {
+            padding: 1.25rem 1.5rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table-luxury tbody tr:hover {
+            background-color: rgba(168, 85, 247, 0.02);
+        }
+
+    .stage-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        border: 1px solid transparent;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .stage-screening {
+        background: #f1f5f9;
+        color: #64748b;
+        border-color: #e2e8f0;
+    }
+
+    .stage-interview {
+        background: #eff6ff;
+        color: #3b82f6;
+        border-color: #bfdbfe;
+    }
+
+    .stage-technical {
+        background: #f5f3ff;
+        color: #7c3aed;
+        border-color: #ddd6fe;
+    }
+
+    .stage-offered {
+        background: #f0fdf4;
+        color: #22c55e;
+        border-color: #bbf7d0;
+    }
+
+    .avatar-candidate {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: var(--hr-gradient);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        box-shadow: 0 4px 10px rgba(168, 85, 247, 0.2);
+    }
+
+    .modal-content-luxury {
+        border-radius: 28px;
+        border: none;
+        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.2);
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item small text-muted">Human Resources</li>
+                    <li class="breadcrumb-item small active fw-bold text-purple" style="color:var(--hr-purple)">Recruitment Center</li>
+                </ol>
+            </nav>
+            <h1 class="h2 fw-bold text-dark mb-0">Talent Acquisition</h1>
+        </div>
+
+        <a href="/Dashboard/PostPosition" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center"
+           style="background: var(--hr-gradient); border:none; padding: 0.7rem 1.8rem;">
+            <i class="bi bi-plus-circle-fill me-2 fs-5"></i> Post New Position
+        </a>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="stat-card-modern border-0 border-start border-primary border-4">
+                <div class="kpi-icon-rec bg-primary shadow-sm"><i class="bi bi-briefcase-fill"></i></div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-dark">@ViewBag.OpenPositions</div>
+                    <div class="small text-muted fw-bold text-uppercase" style="font-size:0.6rem;">Open Positions</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card-modern border-0 border-start border-purple border-4" style="border-left-color: var(--hr-purple) !important;">
+                <div class="kpi-icon-rec" style="background: var(--hr-purple);"><i class="bi bi-calendar2-event-fill"></i></div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-dark">@ViewBag.InterviewsToday</div>
+                    <div class="small text-muted fw-bold text-uppercase" style="font-size:0.6rem;">Interviews Today</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card-modern border-0 border-start border-success border-4">
+                <div class="kpi-icon-rec bg-success shadow-sm"><i class="bi bi-person-check-fill"></i></div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-dark">@ViewBag.OffersPending</div>
+                    <div class="small text-muted fw-bold text-uppercase" style="font-size:0.6rem;">Offers Pending</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card-modern d-block bg-white border-0 p-0 overflow-hidden shadow-sm">
+        <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-funnel-fill me-2 text-purple" style="color:var(--hr-purple)"></i>Active Candidate Pipeline
+            </h5>
+            <div class="search-box">
+                <input type="text" id="pipelineSearch" class="form-control form-control-sm rounded-pill px-3 border-light-subtle" placeholder="Search node..." style="width:200px" />
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table-luxury">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Candidate</th>
+                        <th>Target Position</th>
+                        <th class="text-center">Current Stage</th>
+                        <th>Applied Date</th>
+                        <th class="text-end pe-4">Command</th>
+                    </tr>
+                </thead>
+                <tbody id="candidateTable">
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-candidate me-3 shadow-sm">
+                                        @(string.IsNullOrEmpty(item.Name) ? "C" : item.Name.Substring(0, 1).ToUpper())
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark mb-0">@item.Name</div>
+                                        <div class="text-muted font-monospace" style="font-size: 0.65rem;">REF: APP-@item.Id.ToString("D4")</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark small">@item.TargetPosition</div>
+                                <div class="text-muted x-small">Operational Hub</div>
+                            </td>
+                            <td class="text-center">
+                                @{
+                                    var s = item.CurrentStage?.ToLower() ?? "screening";
+                                    var sClass = s.Contains("screening") ? "stage-screening" :
+                                    s.Contains("interview") ? "stage-interview" :
+                                    s.Contains("technical") ? "stage-technical" : "stage-offered";
+                                }
+                                <span class="stage-badge @sClass shadow-sm">
+                                    @if (s.Contains("technical") || s.Contains("interview"))
+                                    {
+                                        <span class="spinner-grow spinner-grow-sm me-2" style="width:7px; height:7px;"></span>
+                                    }
+                                    @item.CurrentStage?.ToUpper()
+                                </span>
+                            </td>
+                            <td class="text-muted small">@item.AppliedDate.ToString("MMM dd, yyyy")</td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-sm btn-white border rounded-pill px-3 fw-bold shadow-sm"
+                                        onclick="openMoveStageModal('@item.Id', '@item.Name', '@item.CurrentStage')">
+                                    Move Stage <i class="bi bi-arrow-right-short fs-5"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted italic">No active candidate signals detected in pipeline.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="moveStageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-content-luxury overflow-hidden">
+            <form asp-action="UpdateCandidateStage" method="post">
+                <input type="hidden" name="candidateId" id="modalCandidateId" />
+                <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-light">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-arrow-left-right text-purple me-2"></i> Update Pipeline Stage</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 p-md-5 bg-white">
+                    <p class="text-muted small mb-4">Transitioning <strong id="modalName" class="text-dark">---</strong> to a new recruitment node.</p>
+
+                    <label class="form-label-modern mb-2">Target Stage</label>
+                    <select name="newStage" id="modalStageSelect" class="form-select mb-4 border-light-subtle shadow-sm" style="border-radius: 12px; padding: 0.8rem;">
+                        <option value="Screening">Initial Screening</option>
+                        <option value="Interview">Interview Phase</option>
+                        <option value="Technical">Technical Interview</option>
+                        <option value="Offered">Job Offer Extended</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm" style="background:var(--hr-gradient); border:none;">
+                        EXECUTE STAGE TRANSITION
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openMoveStageModal(id, name, currentStage) {
+            document.getElementById('modalCandidateId').value = id;
+            document.getElementById('modalName').innerText = name;
+            document.getElementById('modalStageSelect').value = currentStage;
+            var myModal = new bootstrap.Modal(document.getElementById('moveStageModal'));
+            myModal.show();
+        }
+
+        document.getElementById('pipelineSearch').addEventListener('keyup', function() {
+            let val = this.value.toLowerCase();
+            let rows = document.querySelectorAll('#candidateTable tr');
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(val) ? '' : 'none';
+            });
+        });
+    </script>
+}

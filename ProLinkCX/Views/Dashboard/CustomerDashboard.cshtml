@@ -1,0 +1,824 @@
+﻿@model IEnumerable<ProLinkCX.Models.Ticket>
+@{
+    Layout = null;
+    var callHistory = ViewBag.CallLogs as List<ProLinkCX.Models.CallLog> ?? new List<ProLinkCX.Models.CallLog>();
+
+    string rawEmail = User.Identity.Name.ToLower();
+    string sanitizedEmail = System.Text.RegularExpressions.Regex.Replace(rawEmail, @"[^a-z0-9]", "-");
+    string customerNodeId = "node-" + sanitizedEmail;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Uplink Terminal | ProLink CX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+
+        :root {
+            --primary: #1b325f;
+            --primary-glow: rgba(27, 50, 95, 0.25);
+            --pro-green: #8dc63f;
+            --pro-green-glow: rgba(141, 198, 63, 0.6);
+            --danger: #ff3b3b;
+            --success: #8dc63f;
+            --foundation: #ffffff;
+            --sidebar-void: #0f172a;
+            --card-radius: 35px;
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(141, 198, 63, 0.08) 100%);
+            font-family: var(--font-main);
+            margin: 0;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sidebar-shell {
+            width: 280px;
+            background: var(--sidebar-void);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 3rem 1.5rem;
+            flex-shrink: 0;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            display: block;
+            text-align: center;
+            margin-bottom: 4rem;
+            text-decoration: none;
+        }
+
+            .sidebar-brand img {
+                width: 160px;
+                height: auto;
+                filter: brightness(0) invert(1);
+                transition: 0.3s;
+            }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 20px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 18px;
+            transition: 0.3s;
+            font-weight: 700;
+            margin-bottom: 8px;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+
+            .nav-link-custom:hover, .nav-link-custom.active {
+                background: rgba(255,255,255,0.05);
+                color: white;
+            }
+
+            .nav-link-custom.active {
+                color: var(--pro-green);
+                background: rgba(141, 198, 63, 0.1);
+                box-shadow: inset 0 0 10px rgba(141, 198, 63, 0.05);
+            }
+
+            .nav-link-custom.logout-link {
+                color: #fca5a5;
+                margin-top: 10px;
+            }
+
+        .mobile-tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            height: 85px;
+            display: none;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #e2e8f0;
+            z-index: 2000;
+            padding-bottom: env(safe-area-inset-bottom);
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.05);
+        }
+
+        .tab-item {
+            text-align: center;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
+            background: none;
+            transition: 0.3s;
+        }
+
+            .tab-item.active {
+                color: var(--pro-green);
+            }
+
+                .tab-item.active i {
+                    filter: drop-shadow(0 0 8px var(--pro-green-glow));
+                    color: var(--pro-green);
+                }
+
+            .tab-item i {
+                font-size: 1.6rem;
+                display: block;
+                margin-bottom: 4px;
+            }
+
+        .main-viewport {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 3rem;
+        }
+
+        .uplink-terminal {
+            background: linear-gradient(145deg, #1b325f 0%, #0f172a 100%);
+            border-radius: var(--card-radius);
+            padding: 5rem 2rem;
+            color: white;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 40px 100px -20px rgba(27, 50, 95, 0.45);
+            margin-bottom: 4rem;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .status-pill-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 28px;
+            background: rgba(141, 198, 63, 0.1);
+            border: 1.5px solid rgba(141, 198, 63, 0.4);
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--pro-green);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+            animation: glowPulse 2s infinite alternate;
+        }
+
+        @@keyframes glowPulse {
+            from {
+                box-shadow: 0 0 10px rgba(141, 198, 63, 0.2);
+            }
+
+            to {
+                box-shadow: 0 0 30px rgba(141, 198, 63, 0.5);
+            }
+        }
+
+        .call-timer-display {
+            font-family: var(--font-mono);
+            font-size: 5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: white;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-hangup-ios {
+            width: 95px;
+            height: 95px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 2.2rem;
+            box-shadow: 0 15px 40px rgba(255, 59, 59, 0.4);
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+            .btn-hangup-ios:hover {
+                transform: scale(1.1) rotate(90deg);
+                box-shadow: 0 20px 50px rgba(255, 59, 59, 0.6);
+            }
+
+        /* ✅ NEW: INTEGRATED VIDEO/CHAT TERMINAL FOR CUSTOMER */
+        #ui-active-video {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            height: 550px;
+            background: #000;
+            border-radius: 30px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-top: -2rem;
+        }
+
+        .video-view-node {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .remote-node-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .local-node-pip {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 150px;
+            height: 110px;
+            border-radius: 12px;
+            border: 2px solid white;
+            object-fit: cover;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .chat-logic-side {
+            background: #0f172a;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid rgba(255,255,255,0.1);
+            text-align: left;
+        }
+
+        .chat-stream-buffer {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+        }
+
+        .chat-input-node {
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .tactical-controls {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        .btn-tactical {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: 0.3s;
+        }
+
+            .btn-tactical:hover {
+                background: var(--pro-green);
+            }
+
+            .btn-tactical.active {
+                background: var(--danger);
+            }
+
+        .incoming-alert-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #1b325f 0%, #0a1122 100%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            border-radius: var(--card-radius);
+            padding: 2rem;
+        }
+
+            .incoming-alert-overlay i.call-icon {
+                font-size: 5.5rem;
+                color: white;
+                margin-bottom: 1.5rem;
+                animation: telephone-vibrate 0.8s infinite;
+            }
+
+        @@keyframes telephone-vibrate {
+            0% {
+                transform: rotate(0);
+            }
+
+            25% {
+                transform: rotate(10deg);
+            }
+
+            50% {
+                transform: rotate(-10deg);
+            }
+
+            75% {
+                transform: rotate(10deg);
+            }
+
+            100% {
+                transform: rotate(0);
+            }
+        }
+
+        .history-section-title {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .registry-glass-card {
+            background: white;
+            border-radius: 30px;
+            padding: 2rem;
+            border: 1px solid rgba(0,0,0,0.04);
+            margin-bottom: 3rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+        }
+
+        .data-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .profile-footer {
+            margin-top: auto;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 25px;
+            text-align: center;
+        }
+
+        .user-email-label {
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            font-weight: 700;
+            display: block;
+            margin-top: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .auth-badge-container {
+            padding: 10px 20px;
+            border-radius: 12px;
+            background: rgba(141, 198, 63, 0.1);
+            border: 2px solid var(--pro-green);
+            box-shadow: 0 0 20px rgba(141, 198, 63, 0.4);
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+            .auth-badge-container code {
+                color: white !important;
+                font-weight: 800;
+                font-size: 0.85rem;
+            }
+
+        @@media (max-width: 991px) {
+            .sidebar-shell {
+                display: none;
+            }
+
+            .mobile-tab-bar {
+                display: flex;
+            }
+
+            .main-viewport {
+                padding: 1rem;
+                padding-bottom: 110px;
+            }
+
+            .call-timer-display {
+                font-size: 3.8rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .uplink-terminal {
+                padding: 3rem 1rem;
+                border-radius: 35px !important;
+                margin-top: 0.5rem;
+                margin-bottom: 2rem;
+            }
+
+            #ui-active-video {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .local-node-pip {
+                width: 100px;
+                height: 75px;
+            }
+
+            .btn-hangup-ios {
+                width: 80px;
+                height: 80px;
+                font-size: 1.8rem;
+            }
+
+            .incoming-alert-overlay {
+                padding: 1.5rem;
+            }
+
+                .incoming-alert-overlay h2 {
+                    font-size: 2rem !important;
+                }
+
+                .incoming-alert-overlay p {
+                    font-size: 1.1rem !important;
+                    margin-bottom: 2rem !important;
+                }
+
+            .auth-badge-container {
+                max-width: 95%;
+                padding: 8px 12px;
+            }
+
+                .auth-badge-container code {
+                    font-size: 0.7rem;
+                    word-break: break-all;
+                }
+
+            .registry-glass-card {
+                padding: 1.25rem;
+                border-radius: 25px;
+            }
+
+            .data-item-row {
+                padding: 1rem 0;
+            }
+
+                .data-item-row .fw-800 {
+                    font-size: 0.95rem !important;
+                }
+
+            body {
+                position: fixed;
+                width: 100%;
+                height: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar-shell">
+        <a href="/" class="sidebar-brand">
+            <img src="~/images/logo.png" alt="ProLink CX Logo">
+        </a>
+
+        <nav class="flex-grow-1">
+            <a href="/Dashboard/HelpDesk" class="nav-link-custom active"><i class="bi bi-cpu-fill"></i> Dashboard</a>
+            <a href="#email-history" class="nav-link-custom"><i class="bi bi-ticket-perforated-fill"></i> Tickets</a>
+            <a href="#call-registry" class="nav-link-custom"><i class="bi bi-clock-history"></i> Call History</a>
+
+            <hr style="opacity: 0.1; margin: 25px 0;">
+
+            <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                <button type="submit" class="nav-link-custom logout-link">
+                    <i class="bi bi-power"></i> Logout
+                </button>
+            </form>
+        </nav>
+
+        <div class="profile-footer">
+            <div class="avatar-initial" style="width:50px; height:50px; background:var(--pro-green); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto; font-weight:800;">@User.Identity.Name.Substring(0, 1).ToUpper()</div>
+            <span class="user-email-label">@User.Identity.Name</span>
+            <a href="mailto:lazarus.aeo30@gmail.com" class="btn btn-help-glow btn-sm w-100 mt-3" style="font-size:0.7rem; border-radius:50px; background:var(--pro-green); color:white; font-weight:800;">HELP BRIDGE</a>
+        </div>
+    </aside>
+
+    <nav class="mobile-tab-bar">
+        <a href="#" class="tab-item active"><i class="bi bi-house-door-fill"></i>Home</a>
+        <a href="#email-history" class="tab-item"><i class="bi bi-receipt-cutoff"></i>Logs</a>
+        <a href="mailto:lazarus.aeo30@gmail.com" class="tab-item"><i class="bi bi-headset"></i>Support</a>
+        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+            <button type="submit" class="tab-item" style="border:none; background:none; padding:0;"><i class="bi bi-door-open-fill"></i>Exit</button>
+        </form>
+    </nav>
+
+    <main class="main-viewport animate__animated animate__fadeIn">
+
+        <div class="d-flex justify-content-between align-items-center mb-4 px-1">
+            <div class="d-flex align-items-center gap-2">
+                <img src="~/images/logo.png" alt="Logo" class="d-lg-none" style="height: 30px; width: auto; filter: brightness(0) saturate(100%) invert(13%) sepia(43%) saturate(3474%) hue-rotate(209deg) brightness(95%) contrast(92%);">
+                <h1 class="fw-800 h3 mb-0" style="color: var(--primary); letter-spacing: -1px;">ProLink CX</h1>
+            </div>
+            <div class="badge text-white px-3 py-2 rounded-pill fw-800" style="font-size: 0.75rem; background: var(--pro-green) !important;">LIVE</div>
+        </div>
+
+        <div class="uplink-terminal shadow-lg">
+
+            <div id="ui-standby">
+                <div class="status-pill-live" style="color: #94a3b8; border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); animation: none;">
+                    <span class="spinner-grow spinner-grow-sm me-2" style="color: var(--pro-green); width: 8px; height: 8px;"></span> STANDBY
+                </div>
+                <h2 class="fw-800 mb-2" style="font-size: 2.5rem; letter-spacing: -1.5px;">Welcome</h2>
+                <p class="opacity-70 mb-4 px-2" style="font-size: 1rem;">Leave this tab open to receive voice signals from ProLink agents.</p>
+                <div class="auth-badge-container">
+                    <code>AUTHENTICATED: @User.Identity.Name</code>
+                </div>
+            </div>
+
+            <div id="ui-incoming" class="incoming-alert-overlay">
+                <i class="bi bi-telephone-inbound-fill call-icon"></i>
+                <h2 class="fw-800 mb-1" id="incoming-title" style="font-size: 2.2rem; letter-spacing: -1px;">Incoming Uplink</h2>
+                <p class="opacity-90 mb-4" style="font-weight: 600; font-size: 1.1rem;">ProLink Support Center requesting access...</p>
+                <div class="d-grid gap-3 w-100" style="max-width: 320px;">
+                    <button id="answerBtn" class="btn btn-white btn-lg rounded-pill py-3 fw-800 text-primary border-0 shadow bg-white" style="font-size: 1.1rem;">ACCEPT</button>
+                    <button onclick="location.reload()" class="btn btn-link text-white text-decoration-none fw-800 opacity-60 mt-1" style="font-size: 0.9rem;">IGNORE</button>
+                </div>
+            </div>
+
+            @* ✅ INTEGRATED VIDEO & CHAT INTERFACE *@
+            <div id="ui-active" style="display:none">
+
+                @* Voice Mode View (Only shown in Voice Mode) *@
+                <div id="ui-voice-only-view" style="display:none; padding: 40px 0;">
+                    <div class="node-breadcrumb mb-3" style="color:var(--pro-green)">SECURE VOICE LINK</div>
+                    <h3 id="active-agent-name" class="fw-800 mb-1" style="font-size:2rem">AGENT</h3>
+                    <div class="call-timer-display" id="voice-call-timer">00:00</div>
+                    <div class="d-flex justify-content-center gap-3 mt-4">
+                        <button class="btn-tactical" id="mute-node-voice" onclick="toggleLocalMute()"><i class="bi bi-mic-fill"></i></button>
+                        <button class="btn-tactical" style="background: var(--danger);" onclick="terminateSession()"><i class="bi bi-telephone-x-fill"></i></button>
+                    </div>
+                </div>
+
+                @* Video Mode View (Only shown in Video Mode) *@
+                <div id="ui-active-video" style="display:none">
+                    <div class="video-view-node">
+                        <video id="remote-node-feed" class="remote-node-feed" autoplay playsinline></video>
+                        <video id="local-node-pip" class="local-node-pip" autoplay playsinline muted></video>
+
+                        <div class="tactical-controls">
+                            <button class="btn-tactical" id="mute-node" onclick="toggleLocalMute()"><i class="bi bi-mic-fill"></i></button>
+                            <button class="btn-tactical btn-ctrl-hangup" style="background: var(--danger);" onclick="terminateSession()"><i class="bi bi-telephone-x-fill"></i></button>
+                        </div>
+                    </div>
+                    <div class="chat-logic-side">
+                        <div class="p-3 border-bottom fw-800 small text-white opacity-50">ENCRYPTED SIGNAL CHAT</div>
+                        <div class="chat-stream-buffer" id="chat-stream"></div>
+                        <div class="chat-input-node">
+                            <div class="input-group">
+                                <input type="text" id="node-msg-input" class="form-control border-0 bg-dark text-white" style="font-size: 0.85rem;" placeholder="Send signal...">
+                                <button class="btn btn-primary" onclick="sendTacticalSignal()"><i class="bi bi-send-fill"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-section-title" id="call-registry"><i class="bi bi-reception-4" style="color: var(--pro-green); font-size: 1.2rem;"></i> Call Signal Registry</div>
+        <div class="registry-glass-card">
+            @if (!callHistory.Any())
+            {
+                <div class="text-center py-4 opacity-40"><p class="fw-800">No uplink handshakes recorded.</p></div>
+            }
+            else
+            {
+                foreach (var call in callHistory)
+                {
+                    <div class="data-item-row">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-light rounded-circle p-3 text-primary" style="background: rgba(141, 198, 63, 0.1) !important; color: var(--pro-green) !important;"><i class="bi bi-headset"></i></div>
+                            <div>
+                                <div class="fw-800" style="color: var(--primary); font-size: 1rem;">Operational Handshake</div>
+                                <div class="text-muted small fw-700">@call.CreatedAt.ToString("MMM dd, yyyy")</div>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-800 h5 mb-0" style="color: var(--pro-green);">@(call.DurationInSeconds / 60)m @(call.DurationInSeconds % 60)s</div>
+                            <div class="small text-muted fw-800 uppercase" style="font-size: 0.6rem; opacity: 0.5;">Duration</div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="history-section-title" id="email-history"><i class="bi bi-stack" style="color: var(--pro-green); font-size: 1.2rem;"></i> Active Node Tickets</div>
+        <div class="registry-glass-card">
+            @foreach (var item in Model)
+            {
+                <div class="data-item-row">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-light rounded-4 p-3" style="background: rgba(27, 50, 95, 0.05) !important; color: var(--primary) !important;"><i class="bi bi-ticket-perforated-fill"></i></div>
+                        <div class="overflow-hidden" style="max-width: 200px;">
+                            <div class="fw-800 text-truncate" style="color: var(--primary); font-size: 1rem;">@item.Subject</div>
+                            <div class="text-muted small fw-700">REF #@item.TicketID.ToString("D4")</div>
+                        </div>
+                    </div>
+                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-800" style="font-size: 0.7rem; border: 1px solid rgba(27, 50, 95, 0.1);">@item.Status.ToUpper()</span>
+                </div>
+            }
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/notificationHub")
+        .withAutomaticReconnect()
+        .build();
+
+        const peer = new Peer('@customerNodeId', {
+        debug: 2,
+        secure: true
+        });
+
+        let activeCall = null, seconds = 0, timerInterval, currentTicketId = null, currentAgentEmail = null, localStream = null, isMuted = false, callMode = "VOICE";
+        const ringtone = new Audio('https://www.soundjay.com/phone/phone-calling-1.mp3');
+        ringtone.loop = true;
+
+        connection.on("IncomingWebRTCCall", (data) => {
+            currentTicketId = data.ticketId;
+            currentAgentEmail = data.from;
+            callMode = "VOICE";
+            document.getElementById('incoming-title').innerText = "Incoming Voice Uplink";
+            ringtone.play().catch(e => console.log("Audio interaction required."));
+            document.getElementById('ui-incoming').style.display = 'flex';
+        });
+
+        connection.on("IncomingVideoCall", (data) => {
+            currentTicketId = data.ticketId;
+            currentAgentEmail = data.from;
+            callMode = "VIDEO";
+            document.getElementById('incoming-title').innerText = "Incoming Video Uplink";
+            ringtone.play().catch(e => console.log("Audio interaction required."));
+            document.getElementById('ui-incoming').style.display = 'flex';
+        });
+
+        connection.on("ReceiveChatMessage", (sender, channel, message) => {
+            const stream = document.getElementById('chat-stream');
+            if(!stream) return;
+
+            const isMe = sender.toLowerCase() === "@User.Identity.Name".toLowerCase();
+            const align = isMe ? 'text-end' : 'text-start';
+            const bg = isMe ? 'var(--pro-green)' : 'rgba(255,255,255,0.1)';
+
+            stream.innerHTML += `
+                <div class="mb-2 ${align}">
+                    <div class="d-inline-block p-2 rounded-3 text-white small" style="background: ${bg}; max-width: 85%;">
+                        ${message}
+                    </div>
+                </div>`;
+            stream.scrollTop = stream.scrollHeight;
+        });
+
+        connection.on("ReceiveHangupSignal", () => {
+        terminateSession();
+        });
+
+        connection.start().then(() => {
+        @foreach (var t in Model)
+        {
+            <text>connection.invoke("JoinTicketGroup", "@t.TicketID");</text>
+        }
+        });
+
+        peer.on('call', (call) => {
+        activeCall = call;
+        document.getElementById('answerBtn').onclick = () => {
+            // ✅ CRITICAL FIX: Only request video hardware if mode is VIDEO
+            const hardwareConfig = { audio: true, video: (callMode === "VIDEO") };
+
+            navigator.mediaDevices.getUserMedia(hardwareConfig).then((stream) => {
+                localStream = stream;
+
+                if(callMode === "VIDEO") {
+                    document.getElementById('local-node-pip').srcObject = stream;
+                    document.getElementById('ui-active-video').style.display = 'grid';
+                    document.getElementById('ui-voice-only-view').style.display = 'none';
+                } else {
+                    document.getElementById('active-agent-name').innerText = currentAgentEmail.split('\x40')[0].toUpperCase();
+                    document.getElementById('ui-active-video').style.display = 'none';
+                    document.getElementById('ui-voice-only-view').style.display = 'block';
+                }
+
+                call.answer(stream);
+                ringtone.pause();
+
+                if(currentTicketId) {
+                    connection.invoke("NotifyCallAccepted", currentTicketId.toString());
+                    // Start Timer
+                    seconds = 0;
+                    timerInterval = setInterval(() => {
+                        seconds++;
+                        let m = Math.floor(seconds / 60).toString().padStart(2, '0');
+                        let s = (seconds % 60).toString().padStart(2, '0');
+                        if(callMode === "VOICE") document.getElementById('voice-call-timer').innerText = m + ":" + s;
+                    }, 1000);
+                }
+
+                document.getElementById('ui-incoming').style.display = 'none';
+                document.getElementById('ui-standby').style.display = 'none';
+                document.getElementById('ui-active').style.display = 'block';
+
+                call.on('stream', (remoteStream) => {
+                    if(callMode === "VIDEO") {
+                        document.getElementById('remote-node-feed').srcObject = remoteStream;
+                    } else {
+                        const audio = new Audio();
+                        audio.srcObject = remoteStream;
+                        audio.play();
+                    }
+                });
+            }).catch(err => {
+                alert("Media Hardware Access Required for Uplink.");
+            });
+        };
+        });
+
+        function toggleLocalMute() {
+            isMuted = !isMuted;
+            localStream.getAudioTracks()[0].enabled = !isMuted;
+            const btn = document.getElementById('mute-node');
+            const btnVoice = document.getElementById('mute-node-voice');
+
+            if(btn) {
+                btn.classList.toggle('active', isMuted);
+                btn.innerHTML = isMuted ? '<i class="bi bi-mic-mute-fill"></i>' : '<i class="bi bi-mic-fill"></i>';
+            }
+
+            if(btnVoice) {
+                btnVoice.classList.toggle('active', isMuted);
+                btnVoice.innerHTML = isMuted ? '<i class="bi bi-mic-mute-fill"></i>' : '<i class="bi bi-mic-fill"></i>';
+            }
+        }
+
+        function sendTacticalSignal() {
+            const input = document.getElementById('node-msg-input');
+            if (input.value.trim() && currentAgentEmail) {
+                // Send signal to agent (lower-cased for hub reliability)
+                connection.invoke("SendInternalMessage", "@User.Identity.Name", currentAgentEmail.toLowerCase(), input.value.trim());
+                input.value = "";
+            }
+        }
+
+        function terminateSession() {
+            if(activeCall) activeCall.close();
+            if(localStream) localStream.getTracks().forEach(t => t.stop());
+            clearInterval(timerInterval);
+            location.reload();
+        }
+
+        peer.on('open', (id) => console.log('Ready ID: ' + id));
+        peer.on('error', (err) => console.error(err));
+
+        document.getElementById('node-msg-input')?.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') sendTacticalSignal();
+        });
+    </script>
+</body>
+</html>

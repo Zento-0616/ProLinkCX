@@ -1,0 +1,116 @@
+﻿@model ProLinkCX.Models.Order
+@{
+    ViewData["Title"] = "Order Details";
+    var ticket = ViewBag.LinkedTicket as ProLinkCX.Models.Ticket;
+}
+
+<style>
+    :root {
+        --primary: #8dc63f; /* ✅ UPDATED */
+        --pro-green-glow: rgba(141, 198, 63, 0.5); /* ✅ GLOW */
+    }
+
+    body {
+        /* ✅ ADDED GLOW */
+        background: radial-gradient(circle at 80% 80%, var(--pro-green-glow) 0%, rgba(248, 250, 252, 0) 60%), #f8fafc;
+        background-attachment: fixed;
+    }
+
+    .shadow-pro {
+        box-shadow: 0 10px 20px var(--pro-green-glow);
+    }
+
+    .btn-primary {
+        background-color: var(--primary) !important;
+        border-color: var(--primary) !important;
+    }
+
+    .text-primary {
+        color: var(--primary) !important;
+    }
+</style>
+
+<div class="container py-5 animate-fade-in">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                <!-- PREMIUM HEADER -->
+                <div class="p-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase fw-800 opacity-50 mb-2" style="letter-spacing: 2px; font-size: 0.7rem;">Verified Sales Record</h6>
+                            <h2 class="fw-800 mb-0">Order #ORD-@Model.OrderID.ToString("D3")</h2>
+                        </div>
+                        <div class="text-end">
+                            <div class="h2 fw-800 text-success mb-0">₱@Model.TotalAmount.ToString("N2")</div>
+                            <span class="badge bg-success px-3 py-2 rounded-pill mt-2 fw-bold" style="font-size: 0.65rem;">TRANSACTION_AUTHORIZED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-5">
+                    <div class="row g-5">
+                        <div class="col-md-5">
+                            <label class="small text-muted fw-bold text-uppercase mb-3 d-block">Purchased Item</label>
+                            <div class="rounded-4 overflow-hidden border shadow-sm mb-4 bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+                                @if (Model.Product != null && !string.IsNullOrEmpty(Model.Product.ImageUrl))
+                                {
+                                    <img src="@Model.Product.ImageUrl" class="w-100 h-100" style="object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <div class="text-center text-muted">
+                                        <i class="bi bi-flower1 display-1 opacity-25"></i>
+                                        <p class="small mt-2 italic">Image payload recovered</p>
+                                    </div>
+                                }
+                            </div>
+                            <h4 class="fw-800 mb-1 text-dark">@Model.Product?.ProductName</h4>
+                            <div class="d-flex justify-content-between border-top pt-3 mt-3">
+                                <span class="text-muted">Unit Price</span>
+                                <span class="fw-bold text-primary">₱@Model.Product?.Price.ToString("N2")</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7 border-start ps-md-5">
+                            <div class="mb-4">
+                                <label class="small text-muted fw-bold text-uppercase d-block mb-1" style="font-size: 0.65rem;">Customer Identification</label>
+                                <div class="fw-800 h5 text-primary">@Model.CustomerName</div>
+                            </div>
+
+                            <hr class="my-4 opacity-10">
+
+                            <div class="p-4 rounded-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <i class="bi bi-cpu-fill text-primary"></i>
+                                    <h6 class="fw-800 small text-uppercase mb-0">Operational Context</h6>
+                                </div>
+                                <p class="small text-muted mb-2">Signal Reference: <strong>#REF-@Model.TicketID?.ToString("D4")</strong></p>
+                                <div class="bg-white p-3 rounded-3 border small" style="max-height: 180px; overflow-y: auto; color: #475569;">
+                                    @if (ticket != null)
+                                    {
+                                        <strong>Subject: @ticket.Subject</strong>
+                                        <br />
+
+                                        <br />
+                                        @ticket.Description
+                                    }
+                                    else
+                                    {
+                                        <span class="italic text-muted">No linked payload found.</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-top text-center">
+                        <a asp-action="Index" class="btn btn-primary px-5 py-3 rounded-pill fw-800 shadow-pro">
+                            <i class="bi bi-arrow-left-circle me-2"></i> RETURN
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

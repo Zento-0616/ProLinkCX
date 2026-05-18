@@ -1,0 +1,241 @@
+﻿@model IEnumerable<ProLinkCX.Models.CallLog>
+
+@{
+    ViewData["Title"] = "Interaction Ledger";
+}
+
+@* Import Dashboard Fonts *@
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+    :root {
+        --foundation: #f8fafc;
+        --primary: #8dc63f; /* ✅ UPDATED */
+        --pro-green-glow: rgba(141, 198, 63, 0.5); /* ✅ GLOW */
+        --slate-100: #f1f5f9;
+        --slate-400: #94a3b8;
+        --slate-900: #0f172a;
+        --card-radius: 24px;
+        --font-main: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+        /* ✅ ADDED GLOW */
+        background: radial-gradient(circle at 80% 80%, var(--pro-green-glow) 0%, rgba(248, 250, 252, 0) 60%), var(--foundation);
+        background-attachment: fixed;
+        font-family: var(--font-main);
+        color: var(--slate-900);
+    }
+
+    .ledger-shell {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--slate-100);
+        border-radius: var(--card-radius);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+        max-width: 1300px;
+        margin: 0 auto;
+    }
+
+    .table-ledger {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .table-ledger thead th {
+            background: #fff;
+            color: var(--slate-400);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 800;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--slate-100);
+        }
+
+        .table-ledger tbody td {
+            padding: 1.25rem 2rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f8fafc;
+            transition: 0.2s;
+        }
+
+    .ledger-row:hover {
+        background-color: #f8fbff;
+        box-shadow: inset 0 0 15px rgba(141, 198, 63, 0.05); /* ✅ GREEN HOVER */
+    }
+
+    .avatar-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin-right: 1.25rem;
+        border: 2px solid #fff;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        flex-shrink: 0;
+    }
+
+    .avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+    }
+
+    .pulse-ringing {
+        background: #f59e0b;
+        box-shadow: 0 0 0 rgba(245, 158, 11, 0.4);
+        animation: pulse-ring 1.5s infinite;
+    }
+
+    @@keyframes pulse-ring {
+        0% {
+            box-shadow: 0 0 0 0px rgba(245, 158, 11, 0.7);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0px rgba(245, 158, 11, 0);
+        }
+    }
+
+    .dispo-pill {
+        padding: 6px 14px;
+        border-radius: 100px;
+        font-weight: 800;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .dispo-ringing {
+        background: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fef3c7;
+    }
+
+    .dispo-connected {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #d1fae5;
+    }
+
+    .dispo-ended {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+
+    .dur-container {
+        width: 100px;
+    }
+
+    .dur-val {
+        font-weight: 800;
+        font-size: 0.85rem;
+        margin-bottom: 4px;
+    }
+
+    .dur-bar {
+        height: 4px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .dur-fill {
+        height: 100%;
+        background: var(--primary);
+        border-radius: 10px;
+    }
+
+</style>
+
+<div class="container-fluid py-4 px-md-5">
+
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <div class="small fw-800 text-muted uppercase mb-1" style="letter-spacing: 1px;">Operations / Interactions Ledger</div>
+            <h1 class="fw-800 display-6 mb-0">Call Interaction Log</h1>
+        </div>
+    </div>
+
+    <div class="ledger-shell">
+        <div class="table-responsive">
+            <table class="table-ledger">
+                <thead>
+                    <tr>
+                        <th style="width: 350px;">Customer / Caller</th>
+                        <th>Connection Node</th>
+                        <th class="text-center">Disposition</th>
+                        <th class="text-center">Duration</th>
+                        <th class="text-end">Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var status = item.Disposition?.ToLower() ?? "ended";
+                        var statusClass = status.Contains("ringing") ? "dispo-ringing" :
+                        (status.Contains("pickup") || status.Contains("connected") ? "dispo-connected" : "dispo-ended");
+
+                        <tr class="ledger-row" onclick="window.location.href='@Url.Action("Details", new { id = item.CallLogID })'">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle">
+                                        <img src="https://ui-avatars.com/api/?name=@(item.CustomerName)&background=random&color=fff&bold=true&size=128" class="avatar-img" />
+                                    </div>
+                                    <div>
+                                        <div class="fw-800 text-dark mb-0" style="font-size: 0.95rem;">@item.CustomerName.ToUpper()</div>
+                                        <div class="small fw-600 text-muted">ID Verified Uplink</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="fw-800 text-primary" style="color:var(--primary) !important; font-size: 0.9rem;">@item.PhoneNumber</div>
+                                <div class="small fw-700 text-muted uppercase" style="font-size: 0.65rem;">@item.Direction WebRTC Encrypted</div>
+                            </td>
+
+                            <td class="text-center">
+                                <div class="dispo-pill @statusClass">
+                                    <span class="status-dot @(status.Contains("ringing") ? "pulse-ringing" : "")" style="@(!status.Contains("ringing") ? "background: currentColor; opacity: 0.5;" : "")"></span>
+                                    @item.Disposition.ToUpper()
+                                </div>
+                            </td>
+
+                            <td class="text-center">
+                                <div class="dur-container mx-auto">
+                                    <div class="dur-val">@item.DurationInSeconds<span class="small fw-bold opacity-50 ms-1">S</span></div>
+                                    <div class="dur-bar">
+                                        <div class="dur-fill" style="width: @(Math.Min((item.DurationInSeconds / 180.0) * 100, 100))%"></div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="text-end">
+                                <div class="fw-800 text-dark small">@item.CreatedAt.ToString("MMM dd, yyyy")</div>
+                                <div class="fw-700 text-muted" style="font-size: 0.7rem;">@item.CreatedAt.ToString("hh:mm tt")</div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

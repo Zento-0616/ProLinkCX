@@ -1,0 +1,193 @@
+﻿@model List<ProLinkCX.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Identity & Role Matrix";
+}
+
+<style>
+    /* ✅ 1. SIGNATURE BACKGROUND WITH GREEN GLOW (BOTTOM RIGHT) */
+    body {
+        background: radial-gradient(circle at 80% 80%, rgba(141, 198, 63, 0.4) 0%, rgba(248, 250, 252, 0) 60%), #f8fafc;
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+
+    /* ✅ 2. ACTIVE SELECT / CHECKBOX CHANGE TO PRO GREEN */
+    .form-check-input:checked {
+        background-color: #8dc63f !important;
+        border-color: #8dc63f !important;
+    }
+
+    /* BRAND COLORS SYNC (Optional but recommended for consistency) */
+    .text-primary { color: #8dc63f !important; }
+    .btn-primary { background-color: #8dc63f !important; border-color: #8dc63f !important; }
+    .bg-primary-subtle { background-color: rgba(141, 198, 63, 0.1) !important; }
+    .border-primary-subtle { border-color: rgba(141, 198, 63, 0.2) !important; }
+
+    /* Original Styles preserved */
+    .text-slate-800 { color: #1e293b; }
+    .bg-light-subtle { background-color: #f8fafc !important; }
+    .fs-xs { font-size: 0.72rem; }
+    .x-small { font-size: 0.65rem; }
+    .transition-base { transition: all 0.2s ease-in-out; }
+    .cursor-pointer { cursor: pointer; }
+    .table-hover tbody tr:hover { background-color: #f1f5f9; }
+    .btn-white { background: #fff; color: #475569; }
+    .btn-white:hover:not(:disabled) { background: #f8fafc; color: #1e293b; }
+</style>
+
+<div class="container-fluid py-5">
+    <!-- Modern Header -->
+    <div class="d-flex align-items-center justify-content-between mb-5 px-lg-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item small text-muted text-uppercase fw-bold">Governance</li>
+                    <li class="breadcrumb-item small active fw-bold text-primary text-uppercase">User Registry</li>
+                </ol>
+            </nav>
+            <h1 class="fw-bold text-slate-800 tracking-tight">Identity & Role Management</h1>
+            <p class="text-muted small mb-0">Operational control of all administrative nodes and identity protocols.</p>
+        </div>
+        <div class="text-end d-none d-md-block">
+            <span class="badge bg-white text-dark border shadow-sm px-4 py-2 rounded-pill">
+                <i class="bi bi-people-fill text-primary me-2"></i> @Model.Count Active Identities
+            </span>
+        </div>
+    </div>
+
+    <!-- Management Card -->
+    <div class="card border-0 shadow-lg rounded-4 mx-lg-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light-subtle">
+                        <tr class="text-muted fs-xs fw-bold text-uppercase tracking-wider">
+                            <th class="ps-4 py-3">User Identity</th>
+                            <th class="py-3">Role Configuration</th>
+                            <th class="py-3 text-center">Status</th>
+                            <th class="pe-4 py-3 text-end">Tactical Control</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            var rolesRaw = ViewBag.UserRoles != null && ViewBag.UserRoles.ContainsKey(user.Id) ? (string)ViewBag.UserRoles[user.Id] : "";
+                            bool isSuperAdmin = rolesRaw.Contains("Super Administrator");
+
+                            <tr class="transition-base">
+                                <td class="ps-4 py-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-node bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 44px; height: 44px; font-weight: 800;">
+                                            @user.Email.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark fs-6">@user.Email</div>
+                                            <div class="text-muted x-small">NODE_ID: @user.Id.Substring(0, 8).ToUpper()</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @if (!string.IsNullOrEmpty(rolesRaw))
+                                        {
+                                            var rolesList = rolesRaw.Split(", ");
+                                            foreach (var role in rolesList)
+                                            {
+                                                <span class="badge bg-light text-primary border border-primary-subtle px-3 py-2 fs-xs rounded-pill">@role</span>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @(user.AccountStatus == "LOCKED" ? "bg-danger-subtle text-danger" : "bg-success-subtle text-success") border px-3 py-2 rounded-pill fs-xs fw-bold">
+                                        <i class="bi bi-dot fs-5 me-n1"></i> @user.AccountStatus
+                                    </span>
+                                </td>
+                                <td class="pe-4 text-end">
+                                    <div class="btn-group shadow-sm rounded-pill overflow-hidden">
+                                        @if (!isSuperAdmin)
+                                        {
+                                            <button class="btn btn-white border-end btn-sm px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#editModal-@user.Id.Substring(0, 8)">Edit Roles</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-white border-end btn-sm px-3 fw-bold text-muted" disabled title="Root identities are immutable."><i class="bi bi-lock-fill me-1"></i> Locked</button>
+                                        }
+
+                                        @if (user.Email != User.Identity.Name && !isSuperAdmin)
+                                        {
+                                            <button class="btn btn-white btn-sm px-3 text-danger fw-bold" data-bs-toggle="modal" data-bs-target="#revokeModal-@user.Id.Substring(0, 8)">Revoke</button>
+                                        }
+                                    </div>
+
+                                    @if (!isSuperAdmin)
+                                    {
+                                        <!-- EDIT MODAL -->
+                                        <div class="modal fade" id="editModal-@user.Id.Substring(0, 8)" tabindex="-1">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content border-0 shadow-lg rounded-4">
+                                                    <form asp-action="UpdateUserRoles" method="post">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="userId" value="@user.Id" />
+                                                        <div class="modal-header border-light p-4">
+                                                            <h5 class="fw-bold text-dark mb-0">Modify Role Matrix: @user.Email.Split('@')[0]</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body p-4 bg-light-subtle">
+                                                            <p class="small text-muted mb-4">Select the operational roles to provision for this identity.</p>
+                                                            <div class="row g-3">
+                                                                @foreach (var role in (List<string>)ViewBag.AllRoles)
+                                                                {
+                                                                    <div class="col-6">
+                                                                        <div class="form-check card p-2 bg-white border shadow-sm h-100 transition-base cursor-pointer">
+                                                                            <input class="form-check-input ms-0 me-2" type="checkbox" name="selectedRoles" value="@role" id="chk-@user.Id.Substring(0, 8)-@role" @(rolesRaw.Contains(role) ? "checked" : "")>
+                                                                            <label class="form-check-label stretched-link fw-bold text-slate-800" for="chk-@user.Id.Substring(0, 8)-@role">@role</label>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer border-0 p-4 pt-0">
+                                                            <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                                                            <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow">Change Role</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- REVOKE MODAL -->
+                                        <div class="modal fade" id="revokeModal-@user.Id.Substring(0, 8)" tabindex="-1">
+                                            <div class="modal-dialog modal-dialog-centered modal-sm">
+                                                <div class="modal-content border-0 shadow-lg rounded-4">
+                                                    <div class="modal-body text-center p-5">
+                                                        <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center mx-auto mb-4" style="width: 70px; height: 70px;">
+                                                            <i class="bi bi-shield-slash fs-1"></i>
+                                                        </div>
+                                                        <h5 class="fw-bold text-dark mb-2">Revoke Identity?</h5>
+                                                        <p class="small text-muted mb-4">Permanently terminate access for <strong>@user.Email</strong>?</p>
+                                                        <form asp-action="RevokeUser" method="post">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="userId" value="@user.Id" />
+                                                            <div class="d-grid gap-2">
+                                                                <button type="submit" class="btn btn-danger rounded-pill fw-bold py-2 shadow-sm">Terminate Access</button>
+                                                                <button type="button" class="btn btn-light rounded-pill fw-bold py-2" data-bs-dismiss="modal">Cancel</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-light-subtle border-0 py-3 px-4 text-center">
+            <small class="text-muted fw-bold text-uppercase tracking-wider">Identity Ledger Synced to SQL remote</small>
+        </div>
+    </div>
+</div>

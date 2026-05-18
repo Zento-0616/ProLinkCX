@@ -1,0 +1,589 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="~/images/toplogo.png" />
+    <title>@ViewData["Title"] - ProLink CX Enterprise</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #0062ff;
+            --primary-gradient: linear-gradient(135deg, #0062ff, #004ecc);
+            --primary-subtle: rgba(0, 98, 255, 0.1);
+            --pro-green: #8dc63f; /* ✅ ADDED BRAND GREEN */
+            --bg-main: #f8fafc;
+            --bg-top: rgba(255, 255, 255, 0.9);
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --side-bg: #0f172a;
+            --side-text: #94a3b8;
+            --side-width: 230px;
+            --side-collapsed: 75px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme='dark'] {
+            --bg-main: #020617;
+            --bg-top: rgba(15, 23, 42, 0.9);
+            --card-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            transition: background 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: var(--side-width);
+            height: 100vh;
+            background-color: var(--side-bg);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1100;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            box-shadow: 10px 0 30px rgba(0,0,0,0.1);
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .sidebar-logo-img {
+            height: 28px;
+            width: auto;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        .brand-name {
+            font-weight: 800;
+            color: #fff;
+            font-size: 1.1rem;
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+
+        .sidebar-content {
+            flex-grow: 1;
+            padding: 0 0.75rem;
+            overflow-y: auto;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-label {
+            display: block;
+            padding: 0 1rem 0.5rem;
+            font-size: 0.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #475569;
+        }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            padding: 0.7rem 1rem;
+            color: var(--side-text) !important;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 3px;
+            transition: all 0.2s;
+            font-weight: 500;
+            font-size: 0.88rem;
+        }
+
+            .nav-link-custom i {
+                font-size: 1.1rem;
+                margin-right: 12px;
+            }
+
+            .nav-link-custom:hover {
+                background: rgba(255, 255, 255, 0.05);
+                color: #fff !important;
+            }
+
+            /* ✅ UPDATED: SELECTED ACTIVE COLOR TO PRO GREEN GLOW */
+            .nav-link-custom.active {
+                background: var(--pro-green);
+                color: #fff !important;
+                box-shadow: 0 4px 15px rgba(141, 198, 63, 0.5);
+                font-weight: 600;
+            }
+
+        .sidebar-footer {
+            padding: 1rem 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .user-profile-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0.65rem;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+        }
+
+        .user-meta {
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .user-display-name {
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .user-status-text {
+            font-size: 0.6rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        .logout-icon-btn {
+            color: #ef4444;
+            font-size: 1.1rem;
+            transition: 0.2s;
+            border: none;
+            background: none;
+            padding: 0;
+            cursor: pointer;
+        }
+
+            .logout-icon-btn:hover {
+                transform: translateX(3px);
+                color: #f87171;
+            }
+
+        .main-wrapper {
+            margin-left: var(--side-width);
+            min-height: 100vh;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-collapsed .sidebar {
+            width: var(--side-collapsed);
+        }
+
+        .sidebar-collapsed .main-wrapper {
+            margin-left: var(--side-collapsed);
+        }
+
+        .sidebar-collapsed .nav-text,
+        .sidebar-collapsed .brand-name,
+        .sidebar-collapsed .nav-label,
+        .sidebar-collapsed .user-meta {
+            display: none;
+        }
+
+        .sidebar-collapsed .sidebar-header {
+            justify-content: center;
+        }
+
+        .sidebar-collapsed .user-profile-card {
+            justify-content: center;
+            padding: 0.65rem 0;
+            border: none;
+            background: transparent;
+        }
+
+        .top-bar {
+            height: 70px;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-top);
+            backdrop-filter: blur(15px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .search-box-modern {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            width: 320px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .search-box-modern input {
+                background: transparent;
+                border: none;
+                outline: none;
+                width: 100%;
+                font-size: 0.85rem;
+                color: var(--text-main);
+            }
+
+        @@media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+                .sidebar.mobile-show {
+                    transform: translateX(0);
+                }
+
+            .main-wrapper {
+                margin-left: 0 !important;
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .system-online-badge {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            box-shadow: 0 2px 8px rgba(34, 197, 94, 0.1);
+        }
+    </style>
+</head>
+<body class="sidebar-visible">
+
+    @{
+        var action = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+        var controller = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+        bool isHomePage = (controller == "Home" && action == "Index");
+    }
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <aside class="sidebar" id="mainSidebar">
+            <div class="sidebar-header">
+                <a href="/" class="logo-container">
+                    <img src="~/images/logo.png" alt="ProLink Logo" class="sidebar-logo-img" />
+                    @* ✅ UPDATED: CX COLOR TO PRO GREEN *@
+                    <span class="brand-name">ProLink <span style="color:var(--pro-green)">CX</span></span>
+                </a>
+            </div>
+
+            <div class="sidebar-content custom-scrollbar">
+
+                <div class="nav-section">
+                    <span class="nav-label">Core Systems</span>
+                    <a asp-controller="Dashboard" asp-action="Index" class="nav-link-custom @(controller == "Dashboard" && (action == "Index" || action.Contains("Dashboard")) ? "active" : "")">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                </div>
+
+                @if (User.IsInRole("Super Administrator"))
+                {
+                    <div class="nav-section">
+                        <span class="nav-label">Kernel Control</span>
+
+                        <a asp-controller="Dashboard" asp-action="UserManagement" class="nav-link-custom @(action == "UserManagement" ? "active" : "")">
+                            <i class="bi bi-people-fill"></i>
+                            <span class="nav-text">User & Role Management</span>
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="SystemConfig" class="nav-link-custom @(action == "SystemConfig" ? "active" : "")">
+                            <i class="bi bi-gear-wide-connected"></i>
+                            <span class="nav-text">Account Register</span>
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="SecurityPolicies" class="nav-link-custom @(action == "SecurityPolicies" ? "active" : "")">
+                            <i class="bi bi-safe2-fill"></i>
+                            <span class="nav-text">Commercial Oversight</span>
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="PerformanceReports" class="nav-link-custom @(action == "PerformanceReports" ? "active" : "")">
+                            <i class="bi bi-graph-up-arrow"></i>
+                            <span class="nav-text">Global Reports</span>
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="AuditTrail" class="nav-link-custom @(action == "AuditTrail" ? "active" : "")">
+                            <i class="bi bi-journal-code"></i>
+                            <span class="nav-text">Full Audit Logs</span>
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="BackupRecovery" class="nav-link-custom @(action == "BackupRecovery" ? "active" : "")">
+                            <i class="bi bi-database-fill-up"></i>
+                            <span class="nav-text">Backup & Recovery</span>
+                        </a>
+                    </div>
+                }
+
+                @if (User.IsInRole("Agent") || User.IsInRole("TL") || User.IsInRole("Admin"))
+                {
+                    <div class="nav-section">
+                        <span class="nav-label">Operations</span>
+                        <a asp-controller="Tickets" asp-action="Index" class="nav-link-custom @(controller == "Tickets" ? "active" : "")">
+                            <i class="bi bi-ticket-perforated-fill"></i>
+                            <span class="nav-text">Tickets</span>
+                        </a>
+                        <a asp-controller="CallLogs" asp-action="Index" class="nav-link-custom @(controller == "CallLogs" ? "active" : "")">
+                            <i class="bi bi-telephone-fill"></i>
+                            <span class="nav-text">Call Interaction Log</span>
+                        </a>
+                        @* ✅ NEW: REVENUE HUB LINK *@
+                        <a asp-controller="Orders" asp-action="Index" class="nav-link-custom @(controller == "Orders" ? "active" : "")">
+                            <i class="bi bi-cart-check-fill"></i>
+                            <span class="nav-text">Sales & Order </span>
+                        </a>
+                    </div>
+                }
+
+                @if (User.IsInRole("QA") || User.IsInRole("Admin"))
+                {
+                    <div class="nav-section">
+                        <span class="nav-label">Quality Assurance</span>
+                        <a asp-controller="Dashboard" asp-action="ReviewsQueue" class="nav-link-custom @(action == "ReviewsQueue" ? "active" : "")">
+                            <i class="bi bi-clipboard-check-fill"></i>
+                            <span class="nav-text">Reviews Queue</span>
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="PerformanceReports" class="nav-link-custom @(action == "PerformanceReports" ? "active" : "")">
+                            <i class="bi bi-bar-chart-line-fill"></i>
+                            <span class="nav-text">QA Reports</span>
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="QATicketing" class="nav-link-custom @(action == "QATicketing" ? "active" : "")">
+                            <i class="bi bi-patch-check-fill"></i>
+                            <span class="nav-text">QA Management</span>
+                        </a>
+                    </div>
+                }
+
+                @if (User.IsInRole("IT Security") || User.IsInRole("Admin"))
+                {
+                    <div class="nav-section">
+                        <span class="nav-label">Cyber Command</span>
+                        <a asp-controller="Dashboard" asp-action="IDS" class="nav-link-custom @(action == "IDS" ? "active" : "")">
+                            <i class="bi bi-shield-fill-exclamation"></i>
+                            <span class="nav-text">Account Lock</span>
+                        </a>
+                        <a href="/Identity/Account/Register" class="nav-link-custom">
+                            <i class="bi bi-person-plus-fill"></i>
+                            <span class="nav-text">Provision Account</span>
+                        </a>
+                        <a asp-controller="Tickets" asp-action="Index" class="nav-link-custom @(controller == "Tickets" ? "active" : "")">
+                            <i class="bi bi-clipboard2-pulse-fill"></i>
+                            <span class="nav-text">IT Management</span>
+                        </a>
+                    </div>
+                }
+
+                @if (User.IsInRole("HR") || User.IsInRole("Admin"))
+                {
+                    <div class="nav-section">
+                        <span class="nav-label">HR Management</span>
+                        <a asp-controller="Dashboard" asp-action="Recruitment" class="nav-link-custom @(action == "Recruitment" ? "active" : "")">
+                            <i class="bi bi-person-badge-fill"></i>
+                            <span class="nav-text">Recruitment</span>
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="AttendanceStatus" class="nav-link-custom @(action == "AttendanceStatus" ? "active" : "")">
+                            <i class="bi bi-calendar-check-fill"></i>
+                            <span class="nav-text">Attendance & Status</span>
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="HRTicketing" class="nav-link-custom @(action == "HRTicketing" ? "active" : "")">
+                            <i class="bi bi-clipboard2-heart-fill"></i>
+                            <span class="nav-text">HR Management</span>
+                        </a>
+                    </div>
+                }
+
+                <div class="nav-section">
+                    <span class="nav-label">Collaboration</span>
+                    <a asp-controller="Chat" asp-action="Index" class="nav-link-custom @(controller == "Chat" ? "active" : "")">
+                        <i class="bi bi-chat-square-dots-fill"></i>
+                        <span class="nav-text">Internal Hub</span>
+                    </a>
+                    <a asp-controller="HelpDesk" asp-action="Index" class="nav-link-custom @(controller == "HelpDesk" ? "active" : "")">
+                        <i class="bi bi-life-preserver"></i>
+                        <span class="nav-text">Help Desk</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-card shadow-sm">
+                    <div class="user-avatar-circle">
+                        @((User.Identity?.Name != null) ? User.Identity.Name.Substring(0, 1).ToUpper() : "A")
+                    </div>
+                    <div class="user-meta">
+                        <div class="user-display-name">@(User.Identity?.Name?.Split('@')[0] ?? "Guest User")</div>
+                        <div class="user-status-text"><span class="status-dot"></span> Online</div>
+                    </div>
+                    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post" id="logoutForm">
+                        <button type="submit" class="logout-icon-btn" title="Terminate Session">
+                            <i class="bi bi-power"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+    }
+
+    <div class="main-wrapper">
+        @* ✅ HEADER DELETED FOR ALL USERS EXCEPT HOME PAGE TO MAXIMIZE SPACE *@
+        @if (isHomePage)
+        {
+            <header class="top-bar shadow-sm">
+                <div class="d-flex align-items-center gap-3">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <button class="btn btn-light border rounded-circle p-2 d-flex shadow-sm" onclick="toggleSidebar()">
+                            <i class="bi bi-list fs-5"></i>
+                        </button>
+                    }
+                    <div class="search-box-modern d-none d-md-flex shadow-sm">
+                        <i class="bi bi-search text-muted small"></i>
+                        <input type="text" placeholder="Search operational ledger...">
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-4">
+                    <div class="theme-toggle text-muted p-2" style="cursor:pointer" onclick="toggleTheme()" id="themeBtn">
+                        <i class="bi bi-moon-stars-fill fs-5"></i>
+                    </div>
+                    <div class="system-online-badge">
+                        <i class="bi bi-check-circle-fill me-2"></i> SYSTEM ONLINE
+                    </div>
+                </div>
+            </header>
+        }
+
+        <main class="p-0 animate-fade-in @(isHomePage ? "mt-2" : "")">
+            @RenderBody()
+        </main>
+
+        <footer class="p-4 text-center border-top bg-white bg-opacity-50 mt-auto">
+            <p class="text-muted small mb-0">© 2026 - ProLink CX Enterprise ERP | By: Reynaldo M. Seroje</p>
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        function toggleSidebar() {
+            if (window.innerWidth > 992) {
+                document.body.classList.toggle('sidebar-collapsed');
+            } else {
+                const sidebar = document.getElementById('mainSidebar');
+                if (sidebar) sidebar.classList.toggle('mobile-show');
+            }
+        }
+
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btnIcon = document.querySelector("#themeBtn i");
+            const currentTheme = html.getAttribute("data-theme");
+            const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+            html.setAttribute("data-theme", newTheme);
+            if (btnIcon) {
+                btnIcon.className = newTheme === "dark" ? "bi bi-sun-fill fs-5" : "bi bi-moon-stars-fill fs-5";
+            }
+            localStorage.setItem("prolink_theme", newTheme);
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const savedTheme = localStorage.getItem("prolink_theme") || "light";
+            document.documentElement.setAttribute("data-theme", savedTheme);
+            const btnIcon = document.querySelector("#themeBtn i");
+            if (btnIcon) {
+                btnIcon.className = savedTheme === "dark" ? "bi bi-sun-fill fs-5" : "bi bi-moon-stars-fill fs-5";
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,197 @@
+﻿@model ProLinkCX.Models.CallLog
+
+@{
+    ViewData["Title"] = "Create Call Report";
+}
+
+<style>
+    :root {
+        --glass: rgba(255, 255, 255, 0.9);
+        --primary-gradient: linear-gradient(135deg, #0062ff, #004ecc);
+    }
+
+    .stat-card-modern {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 24px;
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-label-modern {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control-modern {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.8rem 1rem;
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+    }
+
+        .form-control-modern:focus {
+            background: #fff;
+            border-color: #0062ff;
+            box-shadow: 0 0 0 4px rgba(0, 98, 255, 0.1);
+        }
+
+    .guideline-box {
+        background: #1e293b;
+        color: #94a3b8;
+        border-radius: 24px;
+        padding: 2rem;
+    }
+
+    .input-icon-group {
+        position: relative;
+    }
+
+        .input-icon-group i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            z-index: 10;
+        }
+
+        .input-icon-group .form-control-modern {
+            padding-left: 2.8rem;
+        }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item small"><a href="/CallLogs" class="text-decoration-none text-muted">Telephony</a></li>
+                    <li class="breadcrumb-item small active fw-bold text-primary">New Interaction</li>
+                </ol>
+            </nav>
+            <h1 class="h2 fw-bold text-dark mb-0">Final Call Report</h1>
+        </div>
+        <a asp-action="Index" class="btn btn-white border rounded-pill px-4 fw-bold text-muted shadow-sm">
+            <i class="bi bi-x-lg me-2"></i> Cancel Log
+        </a>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-lg-7">
+            <div class="stat-card-modern p-4 p-md-5 border-0">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary text-white rounded-3 me-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px;">
+                        <i class="bi bi-journal-text fs-4"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Interaction Details</h5>
+                        <p class="small text-muted mb-0">Data will be synchronized with Module 6 Compliance.</p>
+                    </div>
+                </div>
+
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <label asp-for="CustomerName" class="form-label-modern">Customer Full Name</label>
+                            <div class="input-icon-group">
+                                <i class="bi bi-person-check-fill"></i>
+                                <input asp-for="CustomerName" class="form-control-modern w-100" placeholder="Verify identity and enter name..." />
+                            </div>
+                            <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label-modern">Phone Number</label>
+                            <div class="input-icon-group">
+                                <i class="bi bi-telephone"></i>
+                                <input asp-for="PhoneNumber" class="form-control-modern w-100" placeholder="+63..." />
+                            </div>
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Direction" class="form-label-modern">Call Direction</label>
+                            <select asp-for="Direction" class="form-select form-control-modern">
+                                <option value="Inbound">Inbound (Incoming)</option>
+                                <option value="Outbound">Outbound (Manual)</option>
+                            </select>
+                            <span asp-validation-for="Direction" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="DurationInSeconds" class="form-label-modern">Duration (Seconds)</label>
+                            <div class="input-group">
+                                <input asp-for="DurationInSeconds" class="form-control-modern border-end-0 w-75" placeholder="0" />
+                                <span class="input-group-text bg-light border-start-0 rounded-end-3 fw-bold small text-muted">SEC</span>
+                            </div>
+                            <span asp-validation-for="DurationInSeconds" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Disposition" class="form-label-modern">Final Disposition</label>
+                            <select asp-for="Disposition" class="form-select form-control-modern">
+                                <option value="Resolved (Success)">Resolved (Success)</option>
+                                <option value="Follow-up Required">Follow-up Required</option>
+                                <option value="Callback Scheduled">Callback Scheduled</option>
+                                <option value="Disconnected">Disconnected / Dropped</option>
+                                <option value="Escalated to Supervisor">Escalated to Supervisor</option>
+                            </select>
+                            <span asp-validation-for="Disposition" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-5">
+                        <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm d-flex align-items-center justify-content-center" style="background:var(--primary-gradient); border:none;">
+                            <i class="bi bi-cloud-arrow-up-fill me-2 fs-5"></i> EXECUTE DATABASE SAVE
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="guideline-box shadow-lg border-0">
+                <h6 class="text-white fw-bold mb-4 d-flex align-items-center">
+                    <i class="bi bi-shield-check me-2 text-primary"></i> LOGGING GUIDELINES
+                </h6>
+                <ul class="list-unstyled small text-muted" style="line-height: 1.8;">
+                    <li class="mb-3 d-flex align-items-start">
+                        <i class="bi bi-check2-circle me-2 text-primary fs-5"></i>
+                        <span>Ensure <strong>customer name</strong> matches the verified uplink identity in the CRM.</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-start">
+                        <i class="bi bi-check2-circle me-2 text-primary fs-5"></i>
+                        <span>Log the <strong>exact duration</strong> provided by the Telephony Dialer module.</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-start">
+                        <i class="bi bi-check2-circle me-2 text-primary fs-5"></i>
+                        <span>Selecting <strong>"Callback"</strong> will automatically notify the dispatch queue.</span>
+                    </li>
+                    <li class="d-flex align-items-start">
+                        <i class="bi bi-check2-circle me-2 text-primary fs-5"></i>
+                        <span>Every entry is audited by the <strong>QA Compliance Module</strong> for accuracy.</span>
+                    </li>
+                </ul>
+                <div class="mt-5 pt-4 border-top border-secondary text-center">
+                    <img src="~/images/security-badge.png" class="opacity-25" style="width: 60px; filter: grayscale(1);" alt="Secure" />
+                    <div class="small mt-2 text-secondary font-monospace">PROTOCOL v5.3 ACTIVE</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

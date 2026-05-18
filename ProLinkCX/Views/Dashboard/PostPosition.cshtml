@@ -1,0 +1,120 @@
+﻿@model ProLinkCX.Models.Candidate
+@{
+    ViewData["Title"] = "Candidate Provisioning";
+}
+
+<style>
+    :root {
+        --glass: rgba(255, 255, 255, 0.9);
+        --hr-gradient: linear-gradient(135deg, #a855f7, #7c3aed);
+    }
+
+    .stat-card-modern {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 28px;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .form-label-modern {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control-modern {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 0.85rem 1.25rem;
+        color: #1e293b;
+        transition: all 0.2s ease;
+        width: 100%;
+    }
+
+        .form-control-modern:focus {
+            background: #fff;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.1);
+            outline: none;
+        }
+
+    .btn-provision {
+        background: var(--hr-gradient);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        padding: 1.1rem;
+        font-weight: 700;
+        width: 100%;
+        box-shadow: 0 10px 20px -5px rgba(168, 85, 247, 0.3);
+        transition: all 0.3s ease;
+    }
+
+        .btn-provision:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            color: white;
+        }
+</style>
+
+<div class="container py-5 d-flex flex-column align-items-center">
+    <!-- Header -->
+    <div class="mb-5 text-center">
+        <h1 class="h2 fw-bold text-dark">Add New Applicant</h1>
+        <p class="text-muted">Initialize a new candidate node in the acquisition pipeline.</p>
+    </div>
+
+    <div class="stat-card-modern border-0">
+        <div class="p-4 border-bottom bg-light bg-opacity-25 d-flex align-items-center">
+            <div class="bg-primary text-white rounded-3 me-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px; background:var(--hr-gradient) !important;">
+                <i class="bi bi-person-plus-fill fs-4"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-0">Application Entry</h5>
+                <p class="small text-muted mb-0">Protocol: Talent_Intake_v6.2</p>
+            </div>
+        </div>
+
+        <div class="p-5">
+            <form asp-action="PostPosition" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-4">
+                    <label class="form-label-modern">Applicant Full Name</label>
+                    <input asp-for="Name" class="form-control-modern" placeholder="e.g. John Lloyd Cruz" required />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label-modern">Target Job Position</label>
+                    <input asp-for="TargetPosition" class="form-control-modern" placeholder="e.g. Senior Agent" required />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label-modern">Initial Pipeline Stage</label>
+                    <select asp-for="CurrentStage" class="form-select form-control-modern">
+                        <option value="Screening">Initial Screening</option>
+                        <option value="Interview">Interview Phase</option>
+                        <option value="Technical">Technical Review</option>
+                    </select>
+                </div>
+
+                <div class="mt-5 d-grid gap-3">
+                    <button type="submit" class="btn-provision">
+                        <i class="bi bi-cloud-arrow-up-fill me-2"></i> SUBMIT APPLICATION
+                    </button>
+                    <a href="/Dashboard/Recruitment" class="btn btn-link text-muted text-decoration-none small fw-bold">
+                        <i class="bi bi-arrow-left me-1"></i> Cancel and Return
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

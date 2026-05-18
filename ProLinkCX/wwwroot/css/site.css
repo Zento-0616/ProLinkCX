@@ -1,0 +1,307 @@
+﻿/* ============================================================
+   PROLINK CX: ENTERPRISE UI ENGINE (v5.6 - Ultra-Slim Edition)
+   ============================================================ */
+
+:root {
+    /* 🎨 CORE BRANDING */
+    --primary: #0062ff;
+    --primary-gradient: linear-gradient(135deg, #0062ff, #004ecc);
+    --primary-subtle: rgba(0, 98, 255, 0.1);
+    --success: #22c55e;
+    --success-subtle: rgba(34, 197, 94, 0.1);
+    --warning: #f59e0b;
+    --warning-subtle: rgba(245, 158, 11, 0.1);
+    --danger: #ef4444;
+    --danger-subtle: rgba(239, 68, 68, 0.1);
+    /* ☀️ LIGHT MODE REFINEMENTS */
+    --bg-main: #f8fafc;
+    --bg-top: rgba(255, 255, 255, 0.9);
+    --card-bg: #ffffff;
+    --glass: rgba(255, 255, 255, 0.8);
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    /* ☁️ PREMIUM SHADOWS (Soft Glow) */
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --sh-primary: 0 4px 14px 0 rgba(0, 98, 255, 0.25);
+    --sh-warning: 0 4px 14px 0 rgba(245, 158, 11, 0.25);
+    --sh-danger: 0 4px 14px 0 rgba(239, 68, 68, 0.25);
+    --sh-success: 0 4px 14px 0 rgba(34, 197, 94, 0.25);
+    /* 🔒 SLIM SIDEBAR CONFIGURATION */
+    --side-bg: #0f172a;
+    --side-text: #94a3b8;
+    --side-width: 230px; /* Slimmer profile requested */
+    --side-collapsed: 75px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme='dark'] {
+    --bg-main: #020617;
+    --bg-top: rgba(15, 23, 42, 0.9);
+    --card-bg: #1e293b;
+    --glass: rgba(30, 41, 59, 0.8);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+}
+
+/* --- BASE ENGINE --- */
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    transition: background 0.3s ease;
+    overflow-x: hidden;
+}
+
+/* --- LOGO & BRANDING ENGINE --- */
+.sidebar-header {
+    padding: 1.5rem 1.25rem;
+    display: flex;
+    align-items: center;
+}
+
+.logo-box {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--primary-gradient);
+    overflow: hidden; /* Clips logo to shape */
+}
+
+.logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* Ensures logo displays nicely */
+}
+
+.brand-text {
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: #fff;
+    margin-left: 10px;
+    letter-spacing: -0.5px;
+}
+
+/* --- SIDEBAR NAVIGATION --- */
+.sidebar {
+    width: var(--side-width);
+    height: 100vh;
+    background-color: var(--side-bg);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition);
+    box-shadow: 10px 0 30px rgba(0,0,0,0.1);
+}
+
+.nav-label {
+    display: block;
+    padding: 1.5rem 1.25rem 0.5rem;
+    font-size: 0.6rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #475569;
+}
+
+.nav-link-custom {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    margin: 0 0.75rem 4px;
+    color: var(--side-text) !important;
+    text-decoration: none;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    transition: 0.2s;
+}
+
+    .nav-link-custom i {
+        font-size: 1.15rem;
+        margin-right: 12px;
+    }
+
+    .nav-link-custom:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff !important;
+    }
+
+    .nav-link-custom.active {
+        background: var(--primary);
+        color: #fff !important;
+        box-shadow: var(--sh-primary);
+    }
+
+/* --- KPI TILES & CARDS --- */
+.stat-card-modern {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 20px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+    .stat-card-modern:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+    }
+
+.kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+/* --- TELEPHONY ENGINE --- */
+.dialer-modal {
+    width: 320px;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+}
+
+.dialpad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 1.5rem;
+}
+
+.dial-btn {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+    cursor: pointer;
+}
+
+    .dial-btn:hover {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+        transform: scale(1.1);
+    }
+
+/* --- LUXURY TABLE --- */
+.table-luxury {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+    .table-luxury thead th {
+        background: var(--bg-main);
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .table-luxury tbody td {
+        padding: 1.25rem 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+/* --- ANIMATIONS & BADGES --- */
+@keyframes pulse-call {
+    0% {
+        box-shadow: 0 0 0 0 rgba(0, 98, 255, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 15px rgba(0, 98, 255, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(0, 98, 255, 0);
+    }
+}
+
+.pulse-primary {
+    animation: pulse-call 2s infinite;
+}
+
+.badge-modern {
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+}
+
+/* --- RESPONSIVE WRAPPER --- */
+.main-wrapper {
+    margin-left: var(--side-width);
+    min-height: 100vh;
+    transition: var(--transition);
+}
+
+.sidebar-collapsed .sidebar {
+    width: var(--side-collapsed);
+}
+
+.sidebar-collapsed .main-wrapper {
+    margin-left: var(--side-collapsed);
+}
+
+/* --- UTILITIES --- */
+.bg-primary-subtle {
+    background: var(--primary-subtle) !important;
+    color: var(--primary) !important;
+}
+
+.bg-success-subtle {
+    background: var(--success-subtle) !important;
+    color: var(--success) !important;
+}
+
+.bg-danger-subtle {
+    background: var(--danger-subtle) !important;
+    color: var(--danger) !important;
+}
+
+.bg-warning-subtle {
+    background: var(--warning-subtle) !important;
+    color: var(--warning) !important;
+}
+
+/* Global Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 10px;
+}

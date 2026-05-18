@@ -1,0 +1,298 @@
+﻿@model IEnumerable<ProLinkCX.Models.Ticket>
+
+@{
+    ViewData["Title"] = "Uplink Inbox";
+}
+
+@* Import Dashboard Fonts *@
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<style>
+    :root {
+        --foundation: #f8fafc;
+        --primary: #8dc63f; /* ✅ UPDATED TO PRO GREEN */
+        --pro-green-glow: rgba(141, 198, 63, 0.5); /* ✅ ADDED GLOW VARIABLE */
+        --slate-100: #f1f5f9;
+        --slate-400: #94a3b8;
+        --slate-900: #0f172a;
+        --card-radius: 24px;
+        --font-main: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+        /* ✅ ADDED: BACKGROUND GREEN GLOW */
+        background: radial-gradient(circle at 80% 80%, var(--pro-green-glow) 0%, rgba(248, 250, 252, 0) 60%), var(--foundation);
+        background-attachment: fixed;
+        font-family: var(--font-main);
+        color: var(--slate-900);
+    }
+
+    .page-header {
+        margin-bottom: 2.5rem;
+        padding-top: 1rem;
+    }
+
+    /* Main Container Styles */
+    .inbox-shell {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--slate-100);
+        border-radius: var(--card-radius);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+        max-width: 1250px;
+        margin: 0 auto;
+    }
+
+    .inbox-search-header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #f8fafc;
+        background: white;
+    }
+
+    .search-wrapper {
+        position: relative;
+        max-width: 400px;
+    }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--slate-400);
+        }
+
+    .search-input {
+        background: #f1f5f9;
+        border: none;
+        border-radius: 14px;
+        padding: 12px 16px 12px 46px;
+        font-size: 0.9rem;
+        width: 100%;
+        font-weight: 500;
+        transition: 0.3s;
+    }
+
+        .search-input:focus {
+            background: #fff;
+            box-shadow: 0 0 0 2px var(--primary); /* ✅ GREEN FOCUS */
+            outline: none;
+        }
+
+    /* Ticket Row Design */
+    .inbox-row {
+        display: flex;
+        align-items: center;
+        padding: 18px 32px;
+        border-bottom: 1px solid #f8fafc;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+        color: inherit;
+    }
+
+        .inbox-row:hover {
+            background-color: #f8fbff;
+            box-shadow: inset 0 0 15px rgba(141, 198, 63, 0.05); /* ✅ SUBTLE GREEN HOVER */
+        }
+
+    /* Profile Image Container */
+    .avatar-wrapper {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        overflow: hidden;
+        margin-right: 1.5rem;
+        flex-shrink: 0;
+        border: 1px solid var(--slate-100);
+    }
+
+    .avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Sender Info */
+    .sender-details {
+        width: 280px;
+        flex-shrink: 0;
+        padding-right: 20px;
+    }
+
+    .sender-name {
+        font-weight: 800;
+        font-size: 0.95rem;
+        color: var(--slate-900);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sender-email {
+        font-size: 0.8rem;
+        color: var(--slate-400);
+        font-weight: 500;
+    }
+
+    .ref-tag {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--primary); /* ✅ GREEN COLOR */
+        letter-spacing: 0.5px;
+        margin-top: 2px;
+    }
+
+    /* Content Area */
+    .mail-preview {
+        flex-grow: 1;
+        overflow: hidden;
+        padding-right: 40px;
+    }
+
+    .subject-line {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--slate-900);
+        margin-bottom: 2px;
+    }
+
+    .snippet-line {
+        color: var(--slate-400);
+        font-size: 0.85rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 400;
+    }
+
+    /* Status & Time Meta */
+    .meta-wrapper {
+        text-align: right;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        min-width: 180px;
+    }
+
+    .date-time {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--slate-400);
+    }
+
+    .status-pill {
+        font-size: 0.65rem;
+        font-weight: 800;
+        padding: 5px 14px;
+        border-radius: 100px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* Dashboard Status Colors */
+    .badge-pending {
+        background: #fff7ed;
+        color: #c2410c;
+        border: 1px solid #ffedd5;
+    }
+
+    .badge-resolved {
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #d1fae5;
+    }
+
+    .badge-notfixed {
+        background: #fee2e2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+    }
+
+</style>
+
+<div class="container-fluid py-4 px-md-5 animate__animated animate__fadeIn">
+
+    @* Page Header *@
+    <div class="page-header px-2">
+        <h2 class="fw-800 display-6 mb-1">Uplink Inbox</h2>
+        <p class="text-muted fw-500">Node Cluster Status: <span class="text-primary fw-bold" style="color:var(--primary) !important">@Model.Count() Active Transmissions</span></p>
+    </div>
+
+    <div class="inbox-shell">
+        @* Search Header *@
+        <div class="inbox-search-header">
+            <div class="search-wrapper">
+                <i class="bi bi-search"></i>
+                <input type="text" class="search-input" placeholder="Search operational ledger...">
+            </div>
+        </div>
+
+        <div class="inbox-list-body">
+            @foreach (var item in Model)
+            {
+                var currentStatus = string.IsNullOrEmpty(item.Status) || item.Status == "Open" ? "Pending" : item.Status;
+
+                var statusClass = currentStatus.ToLower() switch
+                {
+                    "resolved" => "badge-resolved",
+                    "not fixed" => "badge-notfixed",
+                    _ => "badge-pending"
+                };
+
+                <a asp-action="Details" asp-route-id="@item.TicketID" class="inbox-row">
+
+                    @* 1. Dynamic Profile Image *@
+                    <div class="avatar-wrapper shadow-sm">
+                        <img src="https://ui-avatars.com/api/?name=@(item.CustomerName)&background=random&color=fff&bold=true&size=128"
+                             class="avatar-img" alt="Avatar" />
+                    </div>
+
+                    @* 2. Sender Details *@
+                    <div class="sender-details">
+                        <div class="sender-name">@item.CustomerName</div>
+                        <div class="sender-email">@item.SenderEmail</div>
+                        <div class="ref-tag">ID: #@item.TicketID.ToString("D4")</div>
+                    </div>
+
+                    @* 3. Mail Content *@
+                    <div class="mail-preview">
+                        <div class="subject-line">@item.Subject</div>
+                        <div class="snippet-line">
+                            @(string.IsNullOrEmpty(item.Description) ? "Transmission secured. No plaintext details provided." : item.Description)
+                        </div>
+                    </div>
+
+                    @* 4. Time, Date & Status *@
+                    <div class="meta-wrapper">
+                        <div class="date-time">
+                            @item.CreatedAt.ToString("MMM dd") <span class="mx-1">•</span> @item.CreatedAt.ToString("h:mm tt")
+                        </div>
+                        <span class="status-pill @statusClass">
+                            @currentStatus
+                        </span>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="text-center mt-5 opacity-50">
+        <span class="small fw-800 uppercase" style="letter-spacing: 2px;">ProLinkCX Security Operations &bull; Node Cluster v2.4</span>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelector('.search-input').addEventListener('keyup', function(e) {
+            let term = e.target.value.toLowerCase();
+            document.querySelectorAll('.inbox-row').forEach(row => {
+                let text = row.innerText.toLowerCase();
+                row.style.display = text.includes(term) ? 'flex' : 'none';
+            });
+        });
+    </script>
+}

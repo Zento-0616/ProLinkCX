@@ -1,0 +1,311 @@
+﻿@using ProLinkCX.Models
+@model IEnumerable<ProLinkCX.Models.Ticket>
+@{
+    ViewData["Title"] = "HR People Portal";
+    var headcountData = ViewBag.HeadcountTrend as int[] ?? new int[] { 0, 0, 0, 0, 0 };
+}
+
+<style>
+    :root {
+        --glass: rgba(255, 255, 255, 0.85);
+        --hr-purple: #a855f7;
+        --hr-gradient: linear-gradient(135deg, #a855f7, #7c3aed);
+    }
+
+    .kpi-wrapper {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .stat-card-modern {
+        background: var(--glass);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 24px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
+    }
+
+        .stat-card-modern:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -15px rgba(168, 85, 247, 0.15);
+        }
+
+    .kpi-icon-hr {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-right: 1.25rem;
+        color: white;
+        box-shadow: 0 8px 20px -5px rgba(168, 85, 247, 0.4);
+    }
+
+    .table-luxury {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .table-luxury thead th {
+            background: rgba(248, 250, 252, 0.5);
+            color: #64748b;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 800;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table-luxury tbody td {
+            padding: 1.25rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table-luxury tbody tr:hover {
+            background-color: rgba(168, 85, 247, 0.02);
+        }
+
+    .pipeline-card {
+        background: #1e293b;
+        color: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+        .pipeline-card::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 150px;
+            height: 150px;
+            background: var(--hr-purple);
+            filter: blur(70px);
+            opacity: 0.2;
+        }
+
+    .btn-hr-action {
+        background: var(--hr-gradient);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        padding: 0.75rem;
+        width: 100%;
+        transition: 0.3s;
+        cursor: pointer;
+    }
+
+        .btn-hr-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(168, 85, 247, 0.3);
+            color: white;
+        }
+
+    .badge-modern {
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.65rem;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item small text-muted">Human Capital</li>
+                    <li class="breadcrumb-item small active fw-bold text-purple" style="color:var(--hr-purple)">Real-Time People Portal</li>
+                </ol>
+            </nav>
+            <h1 class="h2 fw-bold text-dark mb-0">HR Dashboard</h1>
+        </div>
+        <div class="d-flex gap-3">
+            <div class="badge bg-purple-subtle text-purple border border-purple-subtle px-3 py-2 rounded-pill shadow-sm" style="background:#f5f3ff; color:#7c3aed">
+                <i class="bi bi-person-badge-fill me-2"></i>HR ADMIN PORTAL
+            </div>
+            <div class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                <span class="spinner-grow spinner-grow-sm me-2"></span>SYSTEM_ONLINE
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="stat-card-modern border-0">
+                <div class="kpi-icon-hr" style="background: var(--hr-purple);"><i class="bi bi-people-fill"></i></div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-dark">@ViewBag.TotalEmployees</div>
+                    <div class="small text-muted fw-bold uppercase" style="font-size: 0.6rem;">Total Headcount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-modern border-0">
+                <div class="kpi-icon-hr" style="background: #3b82f6;"><i class="bi bi-person-plus-fill"></i></div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-dark">@ViewBag.OnboardingQueue</div>
+                    <div class="small text-muted fw-bold uppercase" style="font-size: 0.6rem;">New Onboarding</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-modern border-0">
+                <div class="kpi-icon-hr" style="background: #10b981;"><i class="bi bi-calendar-check-fill"></i></div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-dark">@ViewBag.PresentToday</div>
+                    <div class="small text-muted fw-bold uppercase" style="font-size: 0.6rem;">Present Today</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-modern border-0">
+                <div class="kpi-icon-hr" style="background: #ef4444;"><i class="bi bi-graph-down-arrow"></i></div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-danger">@ViewBag.AttritionRate</div>
+                    <div class="small text-muted fw-bold uppercase" style="font-size: 0.6rem;">Attrition Rate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="stat-card-modern d-block bg-white border-0 p-0 overflow-hidden">
+                <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-dark">
+                        <i class="bi bi-envelope-paper-fill me-2 text-purple" style="color:var(--hr-purple)"></i>HR Ticket Queue
+                    </h5>
+                    <span class="badge bg-primary rounded-pill px-3">@ViewBag.HRRequests ACTIVE</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table-luxury">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Category</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-end pe-4">Logged</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ticket in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-dark">@ticket.SenderEmail.Split('@')[0]</div>
+                                        <div class="x-small text-muted">Node: #@ticket.TicketID.ToString("D4")</div>
+                                    </td>
+                                    <td><span class="badge bg-light text-muted border fw-bold">@ticket.Subject</span></td>
+                                    <td class="text-center">
+                                        @{
+                                            var sCls = ticket.Status.ToLower() == "asap" || ticket.Status.ToLower() == "urgent" ? "bg-danger text-white" : "bg-warning-subtle text-warning";
+                                        }
+                                        <span class="badge-modern @sCls">@ticket.Status.ToUpper()</span>
+                                    </td>
+                                    <td class="text-end pe-4 text-muted small">@ticket.CreatedAt.ToString("MMM dd")</td>
+                                </tr>
+                            }
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted italic">No active HR signals detected in queue.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-3 text-center bg-light bg-opacity-50 border-top">
+                    <a href="/Tickets" class="small fw-bold text-decoration-none">VIEW GLOBAL OPERATIONS LEDGER &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="stat-card-modern d-block bg-white border-0 p-4 mb-4">
+                <h6 class="fw-bold text-dark mb-4 small text-uppercase">
+                    <i class="bi bi-graph-up text-success me-2"></i>Headcount Trend
+                </h6>
+                <div style="height: 180px;">
+                    <canvas id="hrGrowthChart"></canvas>
+                </div>
+            </div>
+
+            <div class="pipeline-card shadow-lg">
+                <h6 class="fw-bold mb-4 d-flex align-items-center">
+                    <i class="bi bi-briefcase-fill me-2 text-purple" style="color:var(--hr-purple)"></i> RECRUITMENT PIPELINE
+                </h6>
+                <div class="row mb-4 text-center">
+                    <div class="col-6 border-end border-secondary border-opacity-50">
+                        <div class="small opacity-50 uppercase fw-bold" style="font-size:0.6rem">Open Positions</div>
+                        <div class="h4 fw-bold">@ViewBag.OpenPositions</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="small opacity-50 uppercase fw-bold" style="font-size:0.6rem">Interviews Today</div>
+                        <div class="h4 fw-bold">@ViewBag.InterviewsToday</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-hr-action" onclick="location.href='/Dashboard/Recruitment'">
+                    <i class="bi bi-people-fill me-2"></i> VIEW RECRUITMENT PIPELINE
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.js"></script>
+    <script>
+        const connection = new signalR.HubConnectionBuilder().withUrl("/notificationHub").build();
+
+        connection.on("ReceiveNotice", function (message) {
+            console.log("HR Signal Received:", message);
+            location.reload();
+        });
+
+        connection.start().catch(err => console.error("SignalR Connection Error: ", err));
+
+        const ctx = document.getElementById('hrGrowthChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+                datasets: [{
+                    label: 'Headcount',
+                    data: @Html.Raw(Json.Serialize(headcountData)),
+                    borderColor: '#a855f7',
+                    backgroundColor: 'rgba(168, 85, 247, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { display: false, beginAtZero: false },
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10, weight: 'bold' } } }
+                }
+            }
+        });
+    </script>
+}
